@@ -44,3 +44,19 @@ From `backend/api`, run `python -m pip install -r requirements-dev.txt` and
 The optional `NEXUS_LOCAL_TOKEN` environment variable configures one local
 operator for the session verification endpoint; no production identity provider
 or external repository credentials are configured.
+
+### Inspect a local repository
+
+Before starting the API, configure an alias for each repository you control.
+On PowerShell, for this project:
+
+```powershell
+$env:NEXUS_REPOSITORIES = (@{ nexus = 'D:\Projects\NEXUS AI' } | ConvertTo-Json -Compress)
+$env:NEXUS_LOCAL_TOKEN = [guid]::NewGuid().ToString('N')
+$env:NEXUS_LOCAL_TOKEN
+```
+
+Enter the displayed token in the local Repositories panel. It stays in
+the page's memory and is not saved to browser storage. The API accepts aliases,
+not arbitrary paths or remote URLs. Inventory reads the committed tree; it
+doesn't run application code or include uncommitted files.

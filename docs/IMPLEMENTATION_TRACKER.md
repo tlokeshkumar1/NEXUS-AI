@@ -17,7 +17,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Local architecture and foundation | OFFLINE_VERIFIED |
-| 2 | Repository intelligence | NOT_STARTED |
+| 2 | Repository intelligence | IN_PROGRESS |
 | 3 | Engineering requests | NOT_STARTED |
 | 4 | Orchestration and events | NOT_STARTED |
 | 5 | Codex execution evidence | NOT_STARTED |
@@ -40,3 +40,11 @@ page at requested windows of 1280 and 390 px and displayed real API health.
 The build reports a chunk-size advisory; no performance budget is certified.
 Local authentication is scoped to one operator, not a production identity provider.
 No runtime Codex model or external integrations have been used.
+
+## Phase 2 local checkpoint
+
+Verified: operator-only allowlisted repository inventory, explicit branch
+selection, immutable commit identifiers, top-level tree and framework markers. Three
+backend tests passed; Vite built. No repo code runs and no working tree files are
+read or modified by inventory. External GitHub connection, deeper source
+inspection, and disposable checkout are not verified and are not counted complete.

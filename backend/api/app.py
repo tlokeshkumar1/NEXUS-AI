@@ -5,7 +5,9 @@ import sqlite3
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+
+from repositories import allowed_repositories, inventory
 
 
 def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI:
@@ -31,8 +33,7 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
             raise HTTPException(503, "Storage unavailable") from exc
         return {"status": "healthy", "mode": "local", "schema_version": version}
 
-    @api.get("/api/session")
-    def session(request: Request):
+    def require_operator(request: Request):
         if not authority:
             raise HTTPException(503, "Local operator authentication is not configured")
         presented = request.headers.get("authorization", "").encode()
@@ -40,6 +41,19 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         if not secrets.compare_digest(presented, expected):
             raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
         return {"role": "operator", "mode": "local"}
+
+    @api.get("/api/session")
+    def session(operator: dict = Depends(require_operator)):
+        return operator
+
+    @api.get("/api/repositories")
+    def repositories(_operator: dict = Depends(require_operator)):
+        return {"aliases": sorted(allowed_repositories())}
+
+    @api.get("/api/repositories/{alias}")
+    def repository(alias: str, branch: str | None = Query(default=None, max_length=200),
+                   _operator: dict = Depends(require_operator)):
+        return inventory(alias, branch)
 
     return api
 
