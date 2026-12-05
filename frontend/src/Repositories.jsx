@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
+import {EngineeringRequests} from './EngineeringRequests.jsx';
 
 export function Repositories() {
   const [token, setToken] = useState('');
@@ -8,12 +9,13 @@ export function Repositories() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function read(path, onResult) {
+  async function read(path, onResult, options = {}) {
     setBusy(true);
     setMessage('');
     try {
       const response = await fetch(path, {
-        headers: {Authorization: 'Bearer ' + token},
+        ...options,
+        headers: {Authorization: 'Bearer ' + token, ...(options.body ? {'Content-Type': 'application/json'} : {})},
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) {
@@ -58,5 +60,6 @@ export function Repositories() {
       <p>{data.detected.length ? data.detected.join(' ? ') : 'No known framework markers found'}</p>
       <ul className="repo-list">{data.entries.map(name => <li key={name}><code>{name}</code></li>)}</ul>
     </div>}
+    {aliases.length > 0 && <EngineeringRequests aliases={aliases} read={read} busy={busy} />}
   </section>;
 }

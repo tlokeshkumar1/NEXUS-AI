@@ -13,3 +13,10 @@ Uvicorn, npm, Vite, Astryx, and local Edge.
 No runtime Codex execution, model calls, external repository writes, or
 deployment are asserted. The coding assistant model ID was not exposed
 to this session. This is a development record, not a competition sign-off.
+
+## Additional checkpoints
+
+- Phase 2: three backend tests and Vite build passed; read-only inspection of
+  the actual NEXUS main tree returned the expected commit. No remote read.
+- Phase 3: four backend tests and Vite build passed; local browser created a
+  request through the UI and saw the API result. Temporary SQLite only.

@@ -18,7 +18,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 |---|---|---|
 | 1 | Local architecture and foundation | OFFLINE_VERIFIED |
 | 2 | Repository intelligence | IN_PROGRESS |
-| 3 | Engineering requests | NOT_STARTED |
+| 3 | Local engineering requests | OFFLINE_VERIFIED |
 | 4 | Orchestration and events | NOT_STARTED |
 | 5 | Codex execution evidence | NOT_STARTED |
 | 6 | Automated validation | NOT_STARTED |
@@ -48,3 +48,11 @@ selection, immutable commit identifiers, top-level tree and framework markers. T
 backend tests passed; Vite built. No repo code runs and no working tree files are
 read or modified by inventory. External GitHub connection, deeper source
 inspection, and disposable checkout are not verified and are not counted complete.
+
+## Phase 3 local checkpoint
+
+Added operator-created, categorized engineering requests linked to configured
+repositories, SQLite history, and the Astryx web form. Four backend tests passed;
+production Vite build passed. A local browser submitted a real request, received
+HTTP 201, and rendered the stored response. No model classification or live
+integrations are asserted. Next: persistent plan and evidence timeline.

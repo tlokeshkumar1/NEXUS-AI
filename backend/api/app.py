@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 
 from repositories import allowed_repositories, inventory
+from work_items import RequestDraft, init_requests, list_requests, save_request
 
 
 def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI:
@@ -19,7 +20,8 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS schema_metadata (version INTEGER PRIMARY KEY)")
-            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (1)")
+            init_requests(db)
+            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (2)")
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
@@ -54,6 +56,17 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
     def repository(alias: str, branch: str | None = Query(default=None, max_length=200),
                    _operator: dict = Depends(require_operator)):
         return inventory(alias, branch)
+
+    @api.post("/api/requests", status_code=201)
+    def new_request(draft: RequestDraft, _operator: dict = Depends(require_operator)):
+        if draft.repository not in allowed_repositories():
+            raise HTTPException(404, "Repository not found")
+        return save_request(path, draft)
+
+    @api.get("/api/requests")
+    def requests(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0, le=10_000),
+                 _operator: dict = Depends(require_operator)):
+        return {"items": list_requests(path, limit, offset)}
 
     return api
 
