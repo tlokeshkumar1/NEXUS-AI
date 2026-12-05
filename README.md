@@ -98,3 +98,10 @@ It launches a temporary loopback API and headless Chromium, checks the actual
 CSV test results at two requested window widths, then stops. It doesn't use
 your existing database or token. If Edge/Chromium isn't found, set
 `NEXUS_BROWSER` to the full path of a Chromium browser executable.
+
+### Continuous integration
+
+The checked-in Windows workflow runs the backend suite, installs the frontend
+from its npm lockfile, builds it, and runs the browser smoke check. It does not
+require application secrets or publish artifacts. Local checks are not a hosted
+GitHub Actions result.

@@ -121,3 +121,11 @@ Its demo token and SQLite database are temporary. It stops its local API
 and checks the built web application at requested 1280 and 390 px widths.
 This is not final competition readiness: live Codex edits, GitHub delivery,
 additional scenarios and complete security sign-off remain open.
+
+## Phase 14 verification workflow checkpoint
+
+Added Windows CI for the backend tests, lockfile-based frontend build, and
+loopback browser smoke. The workflow uses read-only repository permissions,
+does not persist checkout credentials, and performs no deployments. Backend
+tests, the local Vite build, and both browser widths passed on Windows.
+Hosted CI remains unverified until the workflow runs on GitHub.

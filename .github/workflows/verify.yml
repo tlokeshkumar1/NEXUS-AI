@@ -1,0 +1,38 @@
+name: Verify NEXUS AI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-offline-demo:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Install backend test dependencies
+        run: |
+          python -m venv backend/api/venv
+          .\backend\api\venv\Scripts\python.exe -m pip install -r backend/api/requirements-dev.txt
+      - name: Run backend tests
+        run: .\backend\api\venv\Scripts\python.exe -m unittest discover -s test_files -t . -v
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build the frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Run the browser smoke test
+        run: .\backend\api\venv\Scripts\python.exe -m test_files.smoke_web_demo
