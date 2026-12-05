@@ -21,7 +21,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 3 | Local engineering requests | OFFLINE_VERIFIED |
 | 4 | Orchestration and events | IN_PROGRESS |
 | 5 | Codex execution evidence | IN_PROGRESS |
-| 6 | Automated validation | NOT_STARTED |
+| 6 | Automated validation | IN_PROGRESS |
 | 7 | Defensive review | NOT_STARTED |
 | 8 | Repair iterations | NOT_STARTED |
 | 9 | Human governance | IN_PROGRESS |
@@ -96,3 +96,11 @@ decision, and recorded events. The SHA-256 digest covers sorted, compact,
 ASCII-escaped UTF-8 JSON for the manifest; it is not a signature. Source and
 request text are not in this export. The current manifest does not claim model
 execution, patch validation, or delivery. Review metadata before external sharing.
+
+## Phase 6 local checkpoint
+
+The synthetic CSV reference harness runs unchanged tests against a clean
+broken baseline and a separate reference fix. It requires the exact expected
+regression failure, no other failures, and a clean fixed run. It records file
+SHA-256 digests and runs only shipped fixture code. Full suite: 8 passed.
+This does not validate a live Codex patch or arbitrary external repositories.

@@ -1,0 +1,78 @@
+"""Run the checked-in synthetic CSV fixture; never accepts user code or commands."""
+
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "csv_export"
+RUNNER = """
+import json, sys, unittest
+sys.path.insert(0, '.')
+suite = unittest.defaultTestLoader.discover('.', pattern='test_csv_export.py')
+result = unittest.TextTestRunner(verbosity=0).run(suite)
+print(json.dumps({
+    'tests': result.testsRun,
+    'failures': sorted(case.id() for case, _ in result.failures),
+    'errors': sorted(case.id() for case, _ in result.errors),
+    'skipped': len(result.skipped),
+}))
+sys.exit(not result.wasSuccessful())
+"""
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def run_case(folder: Path, source: bytes, tests: bytes) -> dict:
+    folder.mkdir()
+    (folder / "csv_export.py").write_bytes(source)
+    (folder / "test_csv_export.py").write_bytes(tests)
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", RUNNER], cwd=folder,
+        capture_output=True, text=True, encoding="utf-8", timeout=15,
+    )
+    records = json.loads(result.stdout)
+    records["exit_code"] = result.returncode
+    records["tests_sha256"] = sha((folder / "test_csv_export.py").read_bytes())
+    records["source_sha256"] = sha((folder / "csv_export.py").read_bytes())
+    return records
+
+
+def verify() -> dict:
+    broken = (FIXTURE / "csv_export.py").read_bytes()
+    regression = (FIXTURE / "test_csv_export.py").read_bytes()
+    original = b"delimiter=','"
+    if broken.count(original) != 1:
+        raise ValueError("Reference change no longer matches the known baseline")
+    reference = broken.replace(original, b"delimiter=';'", 1)
+    with TemporaryDirectory(prefix="nexus-csv-validation-") as directory:
+        root = Path(directory)
+        baseline = run_case(root / "baseline", broken, regression)
+        candidate = run_case(root / "reference", reference, regression)
+    passed = (
+        baseline["tests"] == candidate["tests"] == 2
+        and baseline["failures"] == ["test_csv_export.ExportTests.test_required_semicolon_delimiter"]
+        and candidate["failures"] == []
+        and not (baseline["errors"] or candidate["errors"] or baseline["skipped"] or candidate["skipped"])
+        and (baseline["exit_code"], candidate["exit_code"]) == (1, 0)
+        and baseline["tests_sha256"] == candidate["tests_sha256"] == sha(regression)
+        and baseline["source_sha256"] == sha(broken)
+        and candidate["source_sha256"] == sha(reference)
+    )
+    return {
+        "mode": "offline reference fixture; no Codex output",
+        "verified": passed,
+        "baseline": baseline,
+        "reference_fix": candidate,
+    }
+
+
+if __name__ == "__main__":
+    report = verify()
+    print(json.dumps(report, indent=2))
+    sys.exit(not report["verified"])
