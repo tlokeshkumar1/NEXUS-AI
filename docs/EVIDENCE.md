@@ -1,0 +1,15 @@
+# NEXUS AI build evidence
+
+| Stage | Verification | Result |
+|---|---|---|
+| Phase 0 | Inspected designated folder and tool availability | Empty baseline; first local Git commit |
+| Phase 1 | Python unittest: persistence and local operator authorization | 2 passed |
+| Phase 1 | Uvicorn startup with temporary SQLite and localhost HTTP | 200 and healthy schema 1 |
+| Phase 1 | npm install and Vite production build | Passed; Astryx directive and chunk-size warnings |
+| Phase 1 | Headless browser at requested 1280 and 390 px windows | Built page rendered and displayed live localhost API status |
+
+Tools used to implement and verify: ChatGPT Dot, Git, Python, FastAPI,
+Uvicorn, npm, Vite, Astryx, and local Edge.
+No runtime Codex execution, model calls, external repository writes, or
+deployment are asserted. The coding assistant model ID was not exposed
+to this session. This is a development record, not a competition sign-off.

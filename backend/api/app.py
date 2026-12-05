@@ -1,0 +1,47 @@
+"""NEXUS AI local API foundation."""
+import os
+import secrets
+import sqlite3
+from contextlib import asynccontextmanager, closing
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+
+
+def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI:
+    path = db_path or Path(os.getenv("NEXUS_DB_PATH", Path(__file__).with_name("nexus.sqlite3")))
+    authority = token if token is not None else os.getenv("NEXUS_LOCAL_TOKEN", "")
+
+    @asynccontextmanager
+    async def lifespan(app):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS schema_metadata (version INTEGER PRIMARY KEY)")
+            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (1)")
+        yield
+
+    api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
+
+    @api.get("/api/health")
+    def health():
+        try:
+            with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as db:
+                version = db.execute("SELECT MAX(version) FROM schema_metadata").fetchone()[0]
+        except sqlite3.Error as exc:
+            raise HTTPException(503, "Storage unavailable") from exc
+        return {"status": "healthy", "mode": "local", "schema_version": version}
+
+    @api.get("/api/session")
+    def session(request: Request):
+        if not authority:
+            raise HTTPException(503, "Local operator authentication is not configured")
+        presented = request.headers.get("authorization", "").encode()
+        expected = f"Bearer {authority}".encode()
+        if not secrets.compare_digest(presented, expected):
+            raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
+        return {"role": "operator", "mode": "local"}
+
+    return api
+
+
+app = create_app()

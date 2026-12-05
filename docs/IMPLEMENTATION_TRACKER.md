@@ -16,7 +16,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Architecture and foundation | NOT_STARTED |
+| 1 | Local architecture and foundation | OFFLINE_VERIFIED |
 | 2 | Repository intelligence | NOT_STARTED |
 | 3 | Engineering requests | NOT_STARTED |
 | 4 | Orchestration and events | NOT_STARTED |
@@ -31,3 +31,12 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 13 | End-to-end demo | NOT_STARTED |
 | 14 | Reliability audit | NOT_STARTED |
 | 15 | Competition readiness | NOT_STARTED |
+
+## Phase 1 checkpoint
+
+Backend: 2 unit tests passed and a real Uvicorn HTTP health smoke check passed.
+Frontend: Vite production build completed. A local browser rendered the built
+page at requested windows of 1280 and 390 px and displayed real API health.
+The build reports a chunk-size advisory; no performance budget is certified.
+Local authentication is scoped to one operator, not a production identity provider.
+No runtime Codex model or external integrations have been used.

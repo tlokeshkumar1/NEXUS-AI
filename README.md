@@ -6,3 +6,41 @@ An evidence-driven engineering workspace: understand an issue, plan a change,
 review the patch and regression results, then make a human decision.
 
 See [the implementation tracker](docs/IMPLEMENTATION_TRACKER.md) for verified status.
+
+## Local setup
+
+Use Python 3.12 and Node.js 22.12+. Run these in separate terminals from the repository root.
+
+### FastAPI
+
+```powershell
+cd backend/api
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8000
+```
+
+If PowerShell blocks activation, call `.\venv\Scripts\python.exe` directly with
+`-m pip install -r requirements.txt` or `-m uvicorn app:app --reload --port 8000`.
+On Linux/macOS use `source venv/bin/activate` to activate the environment.
+
+### Vite
+
+```powershell
+cd frontend
+npm.cmd install
+npm.cmd run dev
+```
+
+Use `npm` on Linux/macOS or in shells with a working npm shim. Visit
+[http://localhost:5173](http://localhost:5173). Vite proxies local API requests
+to port 8000. Do not expose this development server to the internet.
+
+### Tests
+
+From `backend/api`, run `python -m pip install -r requirements-dev.txt` and
+`python -m unittest -v`. From `frontend`, run `npm run build`.
+The optional `NEXUS_LOCAL_TOKEN` environment variable configures one local
+operator for the session verification endpoint; no production identity provider
+or external repository credentials are configured.
