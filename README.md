@@ -39,8 +39,16 @@ to port 8000. Do not expose this development server to the internet.
 
 ### Tests
 
-From `backend/api`, run `python -m pip install -r requirements-dev.txt` and
-`python -m unittest -v`. From `frontend`, run `npm run build`.
+Install test dependencies from the repository root and run the suite in
+`test_files/` with the backend virtual environment:
+
+```powershell
+.\backend\api\venv\Scripts\python.exe -m pip install -r backend/api/requirements-dev.txt
+.\backend\api\venv\Scripts\python.exe -m unittest discover -s test_files -t . -v
+```
+
+On Linux/macOS, use `./backend/api/venv/bin/python` instead. From `frontend`,
+run `npm run build`.
 The optional `NEXUS_LOCAL_TOKEN` environment variable configures one local
 operator for the session verification endpoint; no production identity provider
 or external repository credentials are configured.

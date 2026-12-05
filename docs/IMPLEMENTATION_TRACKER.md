@@ -20,7 +20,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 2 | Repository intelligence | IN_PROGRESS |
 | 3 | Local engineering requests | OFFLINE_VERIFIED |
 | 4 | Orchestration and events | IN_PROGRESS |
-| 5 | Codex execution evidence | NOT_STARTED |
+| 5 | Codex execution evidence | IN_PROGRESS |
 | 6 | Automated validation | NOT_STARTED |
 | 7 | Defensive review | NOT_STARTED |
 | 8 | Repair iterations | NOT_STARTED |
@@ -70,3 +70,14 @@ Next: decide the authorized runtime Codex authentication and isolated non-securi
 demo checkout for Phase 5. Neither CODEX_API_KEY nor OPENAI_API_KEY was present
 in the inspecting process and a Codex CLI was not resolved on PATH. No credentials
 were read or requested and no live calls were attempted.
+
+## Phase 5 checkpoint: authenticated Codex call, edit blocked
+
+One approved live CLI invocation authenticated with ChatGPT and returned a
+response from gpt-6.2-sol. The managed sandbox rejected the child tool call;
+Codex reported no edits, and the disposable fixture Git tree was unchanged.
+The baseline intentionally failed one of two fixture tests. No repair, retest
+of a repaired fixture, API-to-Codex integration, or automated delivery is verified.
+
+The suite now lives under root test_files and passed 5/5 using the new backend/api/venv.
+The intentionally failing fixture is isolated in test_files/fixtures/csv_export.

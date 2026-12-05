@@ -24,3 +24,9 @@ to this session. This is a development record, not a competition sign-off.
 - Phase 4 checkpoint: five backend tests, Vite build, a git-backed SSE replay
   regression, and browser request-to-review-plan flow passed locally. No Codex
   runtime or autonomous edits were used.
+
+- Phase 5 checkpoint: Codex CLI 0.174.0-alpha.17 authenticated with ChatGPT,
+  model gpt-6.2-sol. One invocation completed; the permitted edit was blocked
+  by the managed sandbox and no diff was produced. The one-failure synthetic
+  baseline is preserved separately from the passing 5-test backend suite.
+  No raw runtime logs or session identifiers are included.
