@@ -129,3 +129,12 @@ loopback browser smoke. The workflow uses read-only repository permissions,
 does not persist checkout credentials, and performs no deployments. Backend
 tests, the local Vite build, and both browser widths passed on Windows.
 Hosted CI remains unverified until the workflow runs on GitHub.
+
+## Phase 15 local release checkpoint
+
+The local demo launcher serves the built frontend alongside FastAPI on
+loopback and uses a fresh token and temporary SQLite database. The ZIP is
+assembled from committed source and built frontend assets; no virtual
+environment, database, or local configuration is bundled. Ten backend tests
+passed, including the release app test. This is a runnable local release,
+not a deployed URL or a live Codex repair.

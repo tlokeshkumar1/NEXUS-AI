@@ -105,3 +105,20 @@ The checked-in Windows workflow runs the backend suite, installs the frontend
 from its npm lockfile, builds it, and runs the browser smoke check. It does not
 require application secrets or publish artifacts. Local checks are not a hosted
 GitHub Actions result.
+
+## Run the packaged demo (no Node needed)
+
+Extract the full demo ZIP and run these commands from its root with Python 3.12:
+
+```powershell
+python -m venv backend/api/venv
+.\backend\api\venv\Scripts\python.exe -m pip install -r backend/api/requirements.txt
+.\backend\api\venv\Scripts\python.exe backend/api/run_demo.py
+```
+
+On Linux/macOS substitute `./backend/api/venv/bin/python` for the Windows
+interpreter. The first install needs access to Python packages. Open
+http://127.0.0.1:8000, paste the printed local token in **Local repositories**,
+then select **Load repositories** and **Run offline CSV demo**. The launcher
+uses a temporary database and no configured repositories. This is a local,
+synthetic reference demo, not a hosted deployment or a live Codex repair.
