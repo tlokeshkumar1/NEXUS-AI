@@ -13,7 +13,7 @@ class FoundationTests(TestCase):
             path = Path(directory) / "test.sqlite3"
             for _ in range(2):
                 with TestClient(create_app(path, "")) as api:
-                    self.assertEqual(api.get("/api/health").json()["schema_version"], 2)
+                    self.assertEqual(api.get("/api/health").json()["schema_version"], 3)
             self.assertTrue(path.is_file())
 
     def test_authorization_fails_closed(self):

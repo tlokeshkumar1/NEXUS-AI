@@ -19,7 +19,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 1 | Local architecture and foundation | OFFLINE_VERIFIED |
 | 2 | Repository intelligence | IN_PROGRESS |
 | 3 | Local engineering requests | OFFLINE_VERIFIED |
-| 4 | Orchestration and events | NOT_STARTED |
+| 4 | Orchestration and events | IN_PROGRESS |
 | 5 | Codex execution evidence | NOT_STARTED |
 | 6 | Automated validation | NOT_STARTED |
 | 7 | Defensive review | NOT_STARTED |
@@ -56,3 +56,17 @@ repositories, SQLite history, and the Astryx web form. Four backend tests passed
 production Vite build passed. A local browser submitted a real request, received
 HTTP 201, and rendered the stored response. No model classification or live
 integrations are asserted. Next: persistent plan and evidence timeline.
+
+## Phase 4 local checkpoint
+
+Five backend tests and Vite build passed. Browser created an engineering request
+and rendered its persisted review plan. The local planner pins an immutable Git
+commit, records real inventory and planning events, and supports SSE replay
+with Last-Event-ID. Repeat planning of the same revision returns the same plan.
+No root cause is asserted from inventory, no LLM is used and no patch is applied.
+The full multi-agent orchestration and advanced source investigation remain open.
+
+Next: decide the authorized runtime Codex authentication and isolated non-security
+demo checkout for Phase 5. Neither CODEX_API_KEY nor OPENAI_API_KEY was present
+in the inspecting process and a Codex CLI was not resolved on PATH. No credentials
+were read or requested and no live calls were attempted.

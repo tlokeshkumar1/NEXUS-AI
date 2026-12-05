@@ -5,10 +5,12 @@ import sqlite3
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
 
 from repositories import allowed_repositories, inventory
 from work_items import RequestDraft, init_requests, list_requests, save_request
+from workflows import create_plan, get_plan, init_workflows, plan_event_stream
 
 
 def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI:
@@ -21,7 +23,8 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         with closing(sqlite3.connect(path)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS schema_metadata (version INTEGER PRIMARY KEY)")
             init_requests(db)
-            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (2)")
+            init_workflows(db)
+            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (3)")
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
@@ -67,6 +70,22 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
     def requests(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0, le=10_000),
                  _operator: dict = Depends(require_operator)):
         return {"items": list_requests(path, limit, offset)}
+
+    @api.post("/api/requests/{request_id}/plan", status_code=201)
+    def plan_request(request_id: str, branch: str | None = Query(default=None, max_length=200),
+                     _operator: dict = Depends(require_operator)):
+        return create_plan(path, request_id, branch)
+
+    @api.get("/api/plans/{plan_id}")
+    def plan(plan_id: str, _operator: dict = Depends(require_operator)):
+        return get_plan(path, plan_id)
+
+    @api.get("/api/plans/{plan_id}/events")
+    def events(plan_id: str, last_event_id: int = Header(default=0, ge=0),
+               _operator: dict = Depends(require_operator)):
+        return StreamingResponse(iter(plan_event_stream(path, plan_id, last_event_id)),
+                                 media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-store"})
 
     return api
 

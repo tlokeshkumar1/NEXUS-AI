@@ -20,3 +20,7 @@ to this session. This is a development record, not a competition sign-off.
   the actual NEXUS main tree returned the expected commit. No remote read.
 - Phase 3: four backend tests and Vite build passed; local browser created a
   request through the UI and saw the API result. Temporary SQLite only.
+
+- Phase 4 checkpoint: five backend tests, Vite build, a git-backed SSE replay
+  regression, and browser request-to-review-plan flow passed locally. No Codex
+  runtime or autonomous edits were used.

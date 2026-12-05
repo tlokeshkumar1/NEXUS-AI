@@ -1,0 +1,42 @@
+import json
+import os
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from app import create_app
+
+
+class WorkflowTests(TestCase):
+    def test_plan_pins_revision_records_events_and_is_idempotent(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
+            (root / "README.md").write_text("fixture", encoding="utf8")
+            subprocess.run(["git", "-C", str(root), "add", "README.md"], check=True)
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=Nexus Test", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], check=True)
+            auth = {"Authorization": "Bearer test-local-token"}
+            with patch.dict(os.environ, {"NEXUS_REPOSITORIES": json.dumps({"fixture": folder})}), TestClient(create_app(root / "test.sqlite3", "test-local-token")) as client:
+                draft = {"title":"Export format is wrong","details":"Reproduce with a synthetic report","repository":"fixture","kind":"bug"}
+                request = client.post("/api/requests", json=draft, headers=auth).json()
+                path = f"/api/requests/{request['id']}/plan?branch=main"
+                self.assertEqual(client.post(path).status_code,401)
+                result = client.post(path,headers=auth)
+                self.assertEqual(result.status_code,201,result.text)
+                plan = result.json()
+                self.assertEqual(client.post(path,headers=auth).json(),plan)
+                self.assertEqual(plan["status"],"awaiting_review")
+                self.assertEqual(plan["report"]["repository"]["commit"],plan["revision"])
+                self.assertIn("not established", plan["report"]["finding"])
+                events = "/api/plans/" + plan["id"] + "/events"
+                self.assertEqual(client.get(events).status_code,401)
+                result = client.get(events,headers={**auth,"Last-Event-ID":"2"})
+                self.assertIn("text/event-stream",result.headers["content-type"])
+                self.assertIn("planning.completed",result.text)
+                self.assertNotIn("investigation.inventory",result.text)
+                with patch.dict(os.environ,{"NEXUS_REPOSITORIES":"{}"}):
+                    self.assertEqual(client.get(events,headers=auth).status_code,404)

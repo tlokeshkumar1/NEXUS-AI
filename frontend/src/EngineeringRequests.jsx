@@ -3,6 +3,7 @@ import {Button} from '@astryxdesign/core/Button';
 
 export function EngineeringRequests({aliases, read, busy}) {
   const [items, setItems] = useState([]);
+  const [plan, setPlan] = useState(null);
   function list() {
     read('/api/requests', payload => setItems(payload.items));
   }
@@ -24,6 +25,12 @@ export function EngineeringRequests({aliases, read, busy}) {
       <label>Details <textarea name="details" rows={4} required minLength={8} maxLength={5000} /></label>
       <div className="repo-actions"><Button type="submit" label="Create request" variant="primary" isDisabled={busy} /><Button type="button" label="Refresh history" variant="secondary" isDisabled={busy} onClick={list}/></div>
     </form>
-    {items.length > 0 && <ul className="request-list">{items.map(item => <li key={item.id}><strong>{item.title}</strong><p>{item.repository} ? {item.kind} ? {item.priority}</p><details><summary>Details</summary><p>{item.details}</p></details></li>)}</ul>}
+    {items.length > 0 && <ul className="request-list">{items.map(item => <li key={item.id}><strong>{item.title}</strong><p>{item.repository} ? {item.kind} ? {item.priority}</p><details><summary>Details</summary><p>{item.details}</p></details><Button label="Prepare review plan" variant="secondary" onClick={() => read('/api/requests/' + item.id + '/plan', setPlan, {method: 'POST'})} isDisabled={busy} /></li>)}</ul>}
+    {plan && <section className="repo-result" aria-live="polite"><h3>Review plan</h3>
+      <p>{plan.report.request_title} ? {plan.status.replaceAll('_', ' ')}</p>
+      <p>{plan.report.finding}</p><p>Pinned commit <code>{plan.revision.slice(0, 12)}</code></p>
+      <ol>{plan.report.steps.map(step => <li key={step}>{step}</li>)}</ol>
+      <p>No edits or model execution have been performed.</p>
+    </section>}
   </div>;
 }
