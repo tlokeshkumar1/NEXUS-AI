@@ -29,6 +29,18 @@
       <details><summary>Inspect the shared test SHA-256 digest</summary><pre id="digest"></pre></details>
       <noscript><p>JavaScript is needed to display recorded results. <a href="demo-evidence.json">Read the evidence JSON.</a></p></noscript>
     </section>
+    <section aria-labelledby="pagination">
+      <p class="eyebrow">CASE 02 / SYNTHETIC FIXTURE</p>
+      <h2 id="pagination">Pagination skips the first page</h2>
+      <p>The public page number starts at one, but the list offset starts at zero. The reference fix subtracts one before calculating the offset.</p>
+      <div class="results">
+        <article><h3>Broken baseline</h3><output id="paging-baseline">Loading evidence?</output></article>
+        <article><h3>Reference fix</h3><output id="paging-reference">Loading evidence?</output></article>
+      </div>
+      <p id="paging-status" role="status">Loading recorded validation results.</p>
+      <details><summary>Inspect the failed test and patch</summary><p id="paging-failed"></p><pre id="paging-patch"></pre></details>
+      <details><summary>Inspect the shared test SHA-256 digest</summary><pre id="paging-digest"></pre></details>
+    </section>
     <aside><strong>What this demonstrates:</strong> These results come from real Python tests run against a synthetic baseline and reference fix. This hosted page displays recorded evidence. It does not run Codex, access repositories, or execute code on request.</aside>
   </main>
 </body>

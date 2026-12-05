@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend" / "api"))
 from demo_validation import FIXTURE, verify
+from pagination_validation import DIRECTORY, verify as verify_pagination
 
 
 def main():
@@ -19,6 +20,16 @@ def main():
         before.splitlines(keepends=True), after.splitlines(keepends=True),
         fromfile="baseline/csv_export.py", tofile="reference/csv_export.py",
     ))
+    second = verify_pagination()
+    if not second["verified"]:
+        raise SystemExit("Pagination reference validation failed")
+    before = (DIRECTORY / "pagination.py").read_text(encoding="utf-8")
+    after = before.replace("start = page * size", "start = (page - 1) * size", 1)
+    second["diff"] = "".join(difflib.unified_diff(
+        before.splitlines(keepends=True), after.splitlines(keepends=True),
+        fromfile="baseline/pagination.py", tofile="reference/pagination.py",
+    ))
+    result["pagination"] = second
     output = json.dumps(result, indent=2, sort_keys=True) + "\n"
     target = ROOT / "docs" / "demo-evidence.json"
     if sys.argv[1:] == ["--check"]:

@@ -159,4 +159,4 @@ automated security review of patches.
 A separate pagination fixture exposes an off-by-one page offset. The unchanged
 synthetic tests report 1/2 passes at baseline and 2/2 with the reference fix.
 Both cases use temporary copies of digest-pinned fixtures, not external projects
-or Codex-generated patches. The hosted walkthrough currently shows the CSV case.
+or Codex-generated patches. Both cases are included in the judge-facing evidence.
