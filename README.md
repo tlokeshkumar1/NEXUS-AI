@@ -85,3 +85,16 @@ a configured repository. Only the bundled synthetic fixture runs in temporary
 copies. The expected baseline result is 1/2 passing; the offline reference
 fix is 2/2. This is not a recorded or simulated Codex execution. Leave the
 feature disabled for non-demo use; do not expose the demo server publicly.
+
+### Rerun the browser smoke check
+
+After `npm.cmd run build` in `frontend`, run this from the project root:
+
+```powershell
+.\backend\api\venv\Scripts\python.exe -m test_files.smoke_web_demo
+```
+
+It launches a temporary loopback API and headless Chromium, checks the actual
+CSV test results at two requested window widths, then stops. It doesn't use
+your existing database or token. If Edge/Chromium isn't found, set
+`NEXUS_BROWSER` to the full path of a Chromium browser executable.

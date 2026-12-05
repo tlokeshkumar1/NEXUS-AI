@@ -30,7 +30,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 12 | Evidence and reporting | IN_PROGRESS |
 | 13 | End-to-end demo | IN_PROGRESS |
 | 14 | Reliability audit | NOT_STARTED |
-| 15 | Competition readiness | NOT_STARTED |
+| 15 | Competition readiness | IN_PROGRESS |
 
 ## Phase 1 checkpoint
 
@@ -113,3 +113,11 @@ and a loopback request. Only digest-checked shipped fixture bytes execute.
 Nine backend tests passed, Vite built, and local browser smoke rendered both
 results using requested 1280 and 390 px windows. A live Codex edit and a
 second independent demonstration scenario are not yet verified.
+
+## Phase 15 reproducibility checkpoint
+
+Saved the Windows-verified browser smoke in test_files/smoke_web_demo.py.
+Its demo token and SQLite database are temporary. It stops its local API
+and checks the built web application at requested 1280 and 390 px widths.
+This is not final competition readiness: live Codex edits, GitHub delivery,
+additional scenarios and complete security sign-off remain open.
