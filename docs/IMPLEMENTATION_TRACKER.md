@@ -138,3 +138,11 @@ assembled from committed source and built frontend assets; no virtual
 environment, database, or local configuration is bundled. Ten backend tests
 passed, including the release app test. This is a runnable local release,
 not a deployed URL or a live Codex repair.
+
+## Phase 15 judge-facing demo checkpoint
+
+The public demo presents the real recorded test counts, reference diff, failing
+test, and shared test digest. Refresh or verify the evidence with
+`scripts/build_judge_demo.py` or `scripts/build_judge_demo.py --check`.
+The public page is static and has no operator API, access keys, or ability to
+execute a visitor's code. This is not a live Codex implementation.

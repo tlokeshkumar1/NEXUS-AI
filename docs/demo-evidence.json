@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "errors": [],
+    "exit_code": 1,
+    "failures": [
+      "test_csv_export.ExportTests.test_required_semicolon_delimiter"
+    ],
+    "skipped": 0,
+    "source_sha256": "44527c30d2c557f8d5443550d9af87054e6e9f79acd30cc56eff3fd5d6195474",
+    "tests": 2,
+    "tests_sha256": "ce5f124133c95d790071754be77664d38f2bd71e4a6d43beeb607d77fb945269"
+  },
+  "diff": "--- baseline/csv_export.py\n+++ reference/csv_export.py\n@@ -3,5 +3,5 @@\n \n def render_csv(rows):\n     out = StringIO()\n-    csv.writer(out, delimiter=',', lineterminator='\\n').writerows(rows)\n+    csv.writer(out, delimiter=';', lineterminator='\\n').writerows(rows)\n     return out.getvalue()\n",
+  "mode": "offline reference fixture; no Codex output",
+  "reference_fix": {
+    "errors": [],
+    "exit_code": 0,
+    "failures": [],
+    "skipped": 0,
+    "source_sha256": "8e99c436d1386121513351d829ebc41d003f9aeadf4fd7b5fd74e1c4e26b7fed",
+    "tests": 2,
+    "tests_sha256": "ce5f124133c95d790071754be77664d38f2bd71e4a6d43beeb607d77fb945269"
+  },
+  "verified": true
+}

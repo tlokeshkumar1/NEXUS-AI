@@ -28,6 +28,8 @@ jobs:
           .\backend\api\venv\Scripts\python.exe -m pip install -r backend/api/requirements-dev.txt
       - name: Run backend tests
         run: .\backend\api\venv\Scripts\python.exe -m unittest discover -s test_files -t . -v
+      - name: Verify public demo evidence
+        run: .\backend\api\venv\Scripts\python.exe scripts/build_judge_demo.py --check
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci

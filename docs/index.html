@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A NEXUS AI walkthrough with recorded engineering evidence from real synthetic tests.">
+  <title>NEXUS AI | Engineering Evidence Demo</title>
+  <link rel="stylesheet" href="judge-demo.css">
+  <script defer src="judge-demo.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">NEXUS AI / ENGINEERING WALKTHROUGH</p>
+      <h1>Don't just generate code.<br>Engineer the entire solution.</h1>
+      <p>Review a reproducible engineering case, from a failing regression to a verified reference fix.</p>
+      <a href="https://github.com/tlokeshkumar1/NEXUS-AI">View source and commit history</a>
+    </header>
+    <section aria-labelledby="case">
+      <p class="eyebrow">CASE 01 / SYNTHETIC FIXTURE</p>
+      <h2 id="case">CSV export uses the wrong delimiter</h2>
+      <p>The export fixture writes commas. Its consumer expects semicolons. The reference change adjusts only the delimiter, leaving quoting to the CSV writer.</p>
+      <div class="results">
+        <article><h3>Broken baseline</h3><output id="baseline">Loading evidence?</output></article>
+        <article><h3>Reference fix</h3><output id="reference">Loading evidence?</output></article>
+      </div>
+      <p id="status" role="status">Loading recorded validation results.</p>
+      <details><summary>Inspect the failed test and patch</summary><p id="failed"></p><pre id="patch"></pre></details>
+      <details><summary>Inspect the shared test SHA-256 digest</summary><pre id="digest"></pre></details>
+      <noscript><p>JavaScript is needed to display recorded results. <a href="demo-evidence.json">Read the evidence JSON.</a></p></noscript>
+    </section>
+    <aside><strong>What this demonstrates:</strong> These results come from real Python tests run against a synthetic baseline and reference fix. This hosted page displays recorded evidence. It does not run Codex, access repositories, or execute code on request.</aside>
+  </main>
+</body>
+</html>
