@@ -28,7 +28,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 10 | GitHub delivery | NOT_STARTED |
 | 11 | Enterprise UI | NOT_STARTED |
 | 12 | Evidence and reporting | IN_PROGRESS |
-| 13 | End-to-end demo | NOT_STARTED |
+| 13 | End-to-end demo | IN_PROGRESS |
 | 14 | Reliability audit | NOT_STARTED |
 | 15 | Competition readiness | NOT_STARTED |
 
@@ -104,3 +104,12 @@ broken baseline and a separate reference fix. It requires the exact expected
 regression failure, no other failures, and a clean fixed run. It records file
 SHA-256 digests and runs only shipped fixture code. Full suite: 8 passed.
 This does not validate a live Codex patch or arbitrary external repositories.
+
+## Phase 13 local demo checkpoint
+
+The browser now runs the real bundled CSV baseline and reference checks via
+FastAPI. The feature is opt-in and requires both local operator authentication
+and a loopback request. Only digest-checked shipped fixture bytes execute.
+Nine backend tests passed, Vite built, and local browser smoke rendered both
+results using requested 1280 and 390 px windows. A live Codex edit and a
+second independent demonstration scenario are not yet verified.

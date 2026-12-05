@@ -4,6 +4,10 @@ import secrets
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
+from threading import Lock
+import subprocess
+
+from demo_validation import verify as verify_csv_demo
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
@@ -28,6 +32,10 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
+    demo_lock = Lock()
+
+    def demo_enabled() -> bool:
+        return os.getenv("NEXUS_ENABLE_OFFLINE_DEMO") == "1"
 
     @api.get("/api/health")
     def health():
@@ -96,6 +104,25 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         from fastapi.responses import JSONResponse
 
         return JSONResponse(export_plan_evidence(path, plan_id), headers={"Cache-Control": "no-store"})
+
+    @api.get("/api/demo")
+    def demo_status(_operator: dict = Depends(require_operator)):
+        return {"enabled": demo_enabled()}
+
+    @api.post("/api/demo/csv-validation")
+    def run_demo(request: Request, _operator: dict = Depends(require_operator)):
+        if not demo_enabled():
+            raise HTTPException(404, "Offline demo is disabled")
+        if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
+            raise HTTPException(403, "Offline demo is only available locally")
+        if not demo_lock.acquire(blocking=False):
+            raise HTTPException(409, "Offline validation is already running")
+        try:
+            return verify_csv_demo()
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise HTTPException(503, "Bundled validation could not run") from exc
+        finally:
+            demo_lock.release()
 
     return api
 

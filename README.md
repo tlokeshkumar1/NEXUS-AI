@@ -68,3 +68,20 @@ Enter the displayed token in the local Repositories panel. It stays in
 the page's memory and is not saved to browser storage. The API accepts aliases,
 not arbitrary paths or remote URLs. Inventory reads the committed tree; it
 doesn't run application code or include uncommitted files.
+
+### Run the offline CSV demo in the browser
+
+Before starting or restarting Uvicorn in the backend terminal, set:
+
+```powershell
+$env:NEXUS_ENABLE_OFFLINE_DEMO = '1'
+$env:NEXUS_LOCAL_TOKEN = [guid]::NewGuid().ToString('N')
+$env:NEXUS_LOCAL_TOKEN
+```
+
+Use the local Vite frontend, enter the token in **Local repositories** and
+select **Load repositories**, then **Run offline CSV demo**. It works without
+a configured repository. Only the bundled synthetic fixture runs in temporary
+copies. The expected baseline result is 1/2 passing; the offline reference
+fix is 2/2. This is not a recorded or simulated Codex execution. Leave the
+feature disabled for non-demo use; do not expose the demo server publicly.

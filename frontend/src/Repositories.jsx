@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {EngineeringRequests} from './EngineeringRequests.jsx';
+import {OfflineDemo} from './OfflineDemo.jsx';
 
 export function Repositories() {
   const [token, setToken] = useState('');
@@ -8,21 +9,22 @@ export function Repositories() {
   const [data, setData] = useState(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
 
-  async function read(path, onResult, options = {}) {
+  async function read(path, onResult, {timeout = 8000, ...options} = {}) {
     setBusy(true);
     setMessage('');
     try {
       const response = await fetch(path, {
         ...options,
         headers: {Authorization: 'Bearer ' + token, ...(options.body ? {'Content-Type': 'application/json'} : {})},
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(timeout),
       });
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
         throw new Error(typeof error.detail === 'string' ? error.detail : 'Repository request failed');
       }
-      onResult(await response.json());
+      await onResult(await response.json());
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -33,9 +35,14 @@ export function Repositories() {
   function load() {
     setData(null);
     setAliases([]);
+    setShowDemo(false);
     read('/api/repositories', result => {
       setAliases(result.aliases);
       if (!result.aliases.length) setMessage('No local repositories are configured.');
+      return fetch('/api/demo', {headers: {Authorization: 'Bearer ' + token}, signal: AbortSignal.timeout(5000)})
+        .then(response => response.ok ? response.json() : null)
+        .then(info => setShowDemo(info?.enabled === true))
+        .catch(() => setShowDemo(false));
     });
   }
 
@@ -49,7 +56,7 @@ export function Repositories() {
     <p>Inspect the committed tree of a configured repository without changing files.</p></div>
     <form onSubmit={event => {event.preventDefault(); if (token && !busy) load();}}>
       <label htmlFor="operator">Local operator token</label>
-      <div className="repo-actions"><input id="operator" type="password" autoComplete="off" value={token} onChange={event => {setToken(event.target.value); setData(null); setAliases([]);}} disabled={busy} />
+      <div className="repo-actions"><input id="operator" type="password" autoComplete="off" value={token} onChange={event => {setToken(event.target.value); setData(null); setAliases([]); setShowDemo(false);}} disabled={busy} />
       <Button type="submit" label="Load repositories" variant="primary" isDisabled={!token || busy} /></div>
     </form>
     {aliases.length > 0 && <ul className="repo-list">{aliases.map(alias => <li key={alias}><Button label={'Inspect ' + alias} variant="secondary" onClick={() => inspect(alias)} isDisabled={busy} /></li>)}</ul>}
@@ -61,5 +68,6 @@ export function Repositories() {
       <ul className="repo-list">{data.entries.map(name => <li key={name}><code>{name}</code></li>)}</ul>
     </div>}
     {aliases.length > 0 && <EngineeringRequests aliases={aliases} read={read} busy={busy} />}
+    {showDemo && <OfflineDemo read={read} busy={busy} />}
   </section>;
 }
