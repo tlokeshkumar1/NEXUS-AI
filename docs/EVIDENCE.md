@@ -30,3 +30,9 @@ to this session. This is a development record, not a competition sign-off.
   by the managed sandbox and no diff was produced. The one-failure synthetic
   baseline is preserved separately from the passing 5-test backend suite.
   No raw runtime logs or session identifiers are included.
+
+- Phase 9/12 checkpoints: seven backend tests and a Vite build passed. Real
+  browser smoke checks at requested 1280 and 390 px windows created a local
+  request and plan, recorded an approval, and requested and checked the JSON
+  download through the UI. Tests cover stale plan revisions, conflicting choices,
+  authorization, decision event idempotence, and digest recomputation.

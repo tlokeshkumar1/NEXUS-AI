@@ -27,7 +27,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 9 | Human governance | IN_PROGRESS |
 | 10 | GitHub delivery | NOT_STARTED |
 | 11 | Enterprise UI | NOT_STARTED |
-| 12 | Evidence and reporting | NOT_STARTED |
+| 12 | Evidence and reporting | IN_PROGRESS |
 | 13 | End-to-end demo | NOT_STARTED |
 | 14 | Reliability audit | NOT_STARTED |
 | 15 | Competition readiness | NOT_STARTED |
@@ -88,3 +88,11 @@ Authenticated operators can approve or reject a plan for its exact pinned
 revision. Decisions are immutable, replays are idempotent, and a recorded
 decision creates one event. This is plan-only approval; no runtime execution,
 patch approval, remote delivery, or production role model has been verified.
+
+## Phase 12 local checkpoint
+
+An authorized user can export JSON evidence for the pinned plan, human
+decision, and recorded events. The SHA-256 digest covers sorted, compact,
+ASCII-escaped UTF-8 JSON for the manifest; it is not a signature. Source and
+request text are not in this export. The current manifest does not claim model
+execution, patch validation, or delivery. Review metadata before external sharing.

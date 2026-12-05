@@ -20,6 +20,18 @@ export function EngineeringRequests({aliases, read, busy}) {
       method: 'POST', body: JSON.stringify({revision: plan.revision, choice}),
     });
   }
+  function downloadEvidence() {
+    read('/api/plans/' + plan.id + '/evidence', payload => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'nexus-plan-' + plan.id + '.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
   return <div className="request-pane" aria-labelledby="request-title">
     <h3 id="request-title">Engineering requests</h3>
     <form onSubmit={submit}>
@@ -40,6 +52,7 @@ export function EngineeringRequests({aliases, read, busy}) {
         <Button label="Reject plan" variant="secondary" onClick={() => decide('reject')} isDisabled={busy} />
       </div>}
       {plan.decision && <p>Recorded by {plan.decision.actor} ? {new Date(plan.decision.at).toLocaleString()}</p>}
+      <Button label="Download plan evidence" variant="secondary" onClick={downloadEvidence} isDisabled={busy} />
       <p>This decision is for the plan only. It does not edit code, run a model, or publish anything.</p>
     </section>}
   </div>;

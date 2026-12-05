@@ -10,7 +10,7 @@ from fastapi.responses import StreamingResponse
 
 from repositories import allowed_repositories, inventory
 from work_items import RequestDraft, init_requests, list_requests, save_request
-from workflows import PlanDecision, create_plan, decide_plan, get_plan, init_workflows, plan_event_stream
+from workflows import PlanDecision, create_plan, decide_plan, export_plan_evidence, get_plan, init_workflows, plan_event_stream
 
 
 def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI:
@@ -90,6 +90,12 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
     @api.post("/api/plans/{plan_id}/decision")
     def review_plan(plan_id: str, decision: PlanDecision, _operator: dict = Depends(require_operator)):
         return decide_plan(path, plan_id, decision)
+
+    @api.get("/api/plans/{plan_id}/evidence")
+    def evidence(plan_id: str, _operator: dict = Depends(require_operator)):
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse(export_plan_evidence(path, plan_id), headers={"Cache-Control": "no-store"})
 
     return api
 

@@ -1,4 +1,5 @@
 """Persist the evidence and review state of a deterministic local plan."""
+import hashlib
 import json
 import sqlite3
 from contextlib import closing
@@ -116,3 +117,28 @@ def decide_plan(path: Path, plan_id: str, choice: PlanDecision) -> dict:
                 (plan_id, "governance." + status, now,
                  "Human plan decision recorded; no code execution or delivery occurred.", plan_id))
     return get_plan(path, plan_id)
+
+
+def export_plan_evidence(path: Path, plan_id: str) -> dict:
+    """Export one consistent, deliberately small snapshot of recorded evidence."""
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("BEGIN")
+        row = db.execute("""SELECT p.repo,p.revision,p.status,p.report,d.choice,d.decided_at,d.actor
+            FROM engineering_plans p LEFT JOIN plan_decisions d ON d.plan_id=p.id
+            WHERE p.id=?""", (plan_id,)).fetchone()
+        if not row or row[0] not in allowed_repositories():
+            raise HTTPException(404, "Engineering plan not found")
+        events = db.execute("""SELECT sequence,kind,at,message FROM plan_events
+            WHERE plan_id=? ORDER BY sequence""", (plan_id,)).fetchall()
+    report = json.loads(row[3])
+    manifest = {
+        "format": "nexus.plan-evidence.v1",
+        "plan_id": plan_id, "repository": row[0], "revision": row[1], "status": row[2],
+        "mode": report.get("mode"), "finding": report.get("finding"),
+        "steps": report.get("steps", []),
+        "decision": {"choice": row[4], "at": row[5], "actor": row[6]} if row[4] else None,
+        "events": [{"sequence": n, "kind": kind, "at": at, "message": message} for n, kind, at, message in events],
+        "scope": "Plan evidence only: no code edit, model execution, test result, or delivery is attested.",
+    }
+    encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    return {"manifest": manifest, "sha256": hashlib.sha256(encoded).hexdigest()}
