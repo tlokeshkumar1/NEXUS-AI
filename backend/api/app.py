@@ -10,7 +10,7 @@ from fastapi.responses import StreamingResponse
 
 from repositories import allowed_repositories, inventory
 from work_items import RequestDraft, init_requests, list_requests, save_request
-from workflows import create_plan, get_plan, init_workflows, plan_event_stream
+from workflows import PlanDecision, create_plan, decide_plan, get_plan, init_workflows, plan_event_stream
 
 
 def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI:
@@ -24,7 +24,7 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
             db.execute("CREATE TABLE IF NOT EXISTS schema_metadata (version INTEGER PRIMARY KEY)")
             init_requests(db)
             init_workflows(db)
-            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (3)")
+            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (4)")
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
@@ -86,6 +86,10 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         return StreamingResponse(iter(plan_event_stream(path, plan_id, last_event_id)),
                                  media_type="text/event-stream",
                                  headers={"Cache-Control": "no-store"})
+
+    @api.post("/api/plans/{plan_id}/decision")
+    def review_plan(plan_id: str, decision: PlanDecision, _operator: dict = Depends(require_operator)):
+        return decide_plan(path, plan_id, decision)
 
     return api
 

@@ -24,7 +24,7 @@ Record local Git commits only, and leave any live verification clearly labeled.
 | 6 | Automated validation | NOT_STARTED |
 | 7 | Defensive review | NOT_STARTED |
 | 8 | Repair iterations | NOT_STARTED |
-| 9 | Human governance | NOT_STARTED |
+| 9 | Human governance | IN_PROGRESS |
 | 10 | GitHub delivery | NOT_STARTED |
 | 11 | Enterprise UI | NOT_STARTED |
 | 12 | Evidence and reporting | NOT_STARTED |
@@ -81,3 +81,10 @@ of a repaired fixture, API-to-Codex integration, or automated delivery is verifi
 
 The suite now lives under root test_files and passed 5/5 using the new backend/api/venv.
 The intentionally failing fixture is isolated in test_files/fixtures/csv_export.
+
+## Phase 9 local checkpoint
+
+Authenticated operators can approve or reject a plan for its exact pinned
+revision. Decisions are immutable, replays are idempotent, and a recorded
+decision creates one event. This is plan-only approval; no runtime execution,
+patch approval, remote delivery, or production role model has been verified.

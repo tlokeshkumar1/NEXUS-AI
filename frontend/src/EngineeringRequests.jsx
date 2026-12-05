@@ -15,6 +15,11 @@ export function EngineeringRequests({aliases, read, busy}) {
       body: JSON.stringify(values),
     });
   }
+  function decide(choice) {
+    read('/api/plans/' + plan.id + '/decision', setPlan, {
+      method: 'POST', body: JSON.stringify({revision: plan.revision, choice}),
+    });
+  }
   return <div className="request-pane" aria-labelledby="request-title">
     <h3 id="request-title">Engineering requests</h3>
     <form onSubmit={submit}>
@@ -30,7 +35,12 @@ export function EngineeringRequests({aliases, read, busy}) {
       <p>{plan.report.request_title} ? {plan.status.replaceAll('_', ' ')}</p>
       <p>{plan.report.finding}</p><p>Pinned commit <code>{plan.revision.slice(0, 12)}</code></p>
       <ol>{plan.report.steps.map(step => <li key={step}>{step}</li>)}</ol>
-      <p>No edits or model execution have been performed.</p>
+      {plan.status === 'awaiting_review' && <div className="repo-actions">
+        <Button label="Approve plan" variant="primary" onClick={() => decide('approve')} isDisabled={busy} />
+        <Button label="Reject plan" variant="secondary" onClick={() => decide('reject')} isDisabled={busy} />
+      </div>}
+      {plan.decision && <p>Recorded by {plan.decision.actor} ? {new Date(plan.decision.at).toLocaleString()}</p>}
+      <p>This decision is for the plan only. It does not edit code, run a model, or publish anything.</p>
     </section>}
   </div>;
 }

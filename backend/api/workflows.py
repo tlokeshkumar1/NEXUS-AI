@@ -7,6 +7,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 
 from repositories import allowed_repositories, inventory
 
@@ -20,6 +22,12 @@ RUNNERS = {
 }
 
 
+class PlanDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: str = Field(pattern=r"^(?:[a-f0-9]{40}|[a-f0-9]{64})$")
+    choice: Literal["approve", "reject"]
+
+
 def init_workflows(db: sqlite3.Connection) -> None:
     db.execute("""CREATE TABLE IF NOT EXISTS engineering_plans (
         id TEXT PRIMARY KEY, request_id TEXT NOT NULL, repo TEXT NOT NULL,
@@ -28,6 +36,11 @@ def init_workflows(db: sqlite3.Connection) -> None:
     db.execute("""CREATE TABLE IF NOT EXISTS plan_events (
         plan_id TEXT NOT NULL, sequence INTEGER NOT NULL, kind TEXT NOT NULL,
         at TEXT NOT NULL, message TEXT NOT NULL, PRIMARY KEY(plan_id, sequence))""")
+
+
+    db.execute("""CREATE TABLE IF NOT EXISTS plan_decisions (
+        plan_id TEXT PRIMARY KEY, revision TEXT NOT NULL, choice TEXT NOT NULL,
+        decided_at TEXT NOT NULL, actor TEXT NOT NULL)""")
 
 
 def create_plan(path: Path, request_id: str, branch: str | None) -> dict:
@@ -62,10 +75,13 @@ def create_plan(path: Path, request_id: str, branch: str | None) -> dict:
 
 def get_plan(path: Path, plan_id: str) -> dict:
     with closing(sqlite3.connect(path)) as db:
-        row = db.execute("SELECT request_id,repo,revision,status,report FROM engineering_plans WHERE id=?", (plan_id,)).fetchone()
+        row = db.execute("""SELECT p.request_id,p.repo,p.revision,p.status,p.report,
+            d.choice,d.decided_at,d.actor FROM engineering_plans p
+            LEFT JOIN plan_decisions d ON d.plan_id=p.id WHERE p.id=?""", (plan_id,)).fetchone()
     if not row or row[1] not in allowed_repositories():
         raise HTTPException(404, "Engineering plan not found")
-    return {"id": plan_id, "request_id": row[0], "revision": row[2], "status": row[3], "report": json.loads(row[4])}
+    return {"id": plan_id, "request_id": row[0], "revision": row[2], "status": row[3], "report": json.loads(row[4]),
+            "decision": {"choice": row[5], "at": row[6], "actor": row[7]} if row[5] else None}
 
 
 def plan_event_stream(path: Path, plan_id: str, after: int):
@@ -75,3 +91,28 @@ def plan_event_stream(path: Path, plan_id: str, after: int):
                           (plan_id, after)).fetchall()
     return [f"id: {n}\nevent: {kind}\ndata: " + json.dumps({"at": at, "message": message}) + "\n\n"
             for n, kind, at, message in rows]
+
+
+def decide_plan(path: Path, plan_id: str, choice: PlanDecision) -> dict:
+    aliases = allowed_repositories()
+    status = "plan_approved" if choice.choice == "approve" else "plan_rejected"
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT repo,revision,status FROM engineering_plans WHERE id=?", (plan_id,)).fetchone()
+        if not row or row[0] not in aliases:
+            raise HTTPException(404, "Engineering plan not found")
+        if row[1] != choice.revision:
+            raise HTTPException(409, "Decision does not match this plan revision")
+        if row[2] != status:
+            if row[2] != "awaiting_review":
+                raise HTTPException(409, "A decision has already been recorded for this plan")
+            now = datetime.now(timezone.utc).isoformat()
+            actor = "local-operator"
+            db.execute("INSERT INTO plan_decisions VALUES (?,?,?,?,?)",
+                       (plan_id, choice.revision, choice.choice, now, actor))
+            db.execute("UPDATE engineering_plans SET status=? WHERE id=?", (status, plan_id))
+            db.execute("""INSERT INTO plan_events (plan_id,sequence,kind,at,message)
+                SELECT ?, COALESCE(MAX(sequence),0)+1, ?, ?, ? FROM plan_events WHERE plan_id=?""",
+                (plan_id, "governance." + status, now,
+                 "Human plan decision recorded; no code execution or delivery occurred.", plan_id))
+    return get_plan(path, plan_id)
