@@ -153,3 +153,10 @@ The packaged local demo now rejects unrecognized Host headers before serving
 either static content or API routes. The regression exercises both an unexpected
 host and the documented loopback URL. This is one defensive fix, not a complete
 automated security review of patches.
+
+## Phase 13 second offline scenario
+
+A separate pagination fixture exposes an off-by-one page offset. The unchanged
+synthetic tests report 1/2 passes at baseline and 2/2 with the reference fix.
+Both cases use temporary copies of digest-pinned fixtures, not external projects
+or Codex-generated patches. The hosted walkthrough currently shows the CSV case.

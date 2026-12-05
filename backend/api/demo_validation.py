@@ -12,7 +12,7 @@ FIXTURE = Path(__file__).resolve().parents[2] / "test_files" / "fixtures" / "csv
 RUNNER = """
 import json, sys, unittest
 sys.path.insert(0, '.')
-suite = unittest.defaultTestLoader.discover('.', pattern='test_csv_export.py')
+suite = unittest.defaultTestLoader.discover('.', pattern=sys.argv[1])
 result = unittest.TextTestRunner(verbosity=0).run(suite)
 print(json.dumps({
     'tests': result.testsRun,
@@ -28,18 +28,21 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def run_case(folder: Path, source: bytes, tests: bytes) -> dict:
+def run_case(folder: Path, source: bytes, tests: bytes, *, module="csv_export") -> dict:
+    if module not in {"csv_export", "pagination"}:
+        raise ValueError("Unknown bundled fixture")
+    test_file = f"test_{module}.py"
     folder.mkdir()
-    (folder / "csv_export.py").write_bytes(source)
-    (folder / "test_csv_export.py").write_bytes(tests)
+    (folder / f"{module}.py").write_bytes(source)
+    (folder / test_file).write_bytes(tests)
     result = subprocess.run(
-        [sys.executable, "-I", "-B", "-c", RUNNER], cwd=folder,
+        [sys.executable, "-I", "-B", "-c", RUNNER, test_file], cwd=folder,
         capture_output=True, text=True, encoding="utf-8", timeout=15,
     )
     records = json.loads(result.stdout)
     records["exit_code"] = result.returncode
-    records["tests_sha256"] = sha((folder / "test_csv_export.py").read_bytes())
-    records["source_sha256"] = sha((folder / "csv_export.py").read_bytes())
+    records["tests_sha256"] = sha((folder / test_file).read_bytes())
+    records["source_sha256"] = sha((folder / f"{module}.py").read_bytes())
     return records
 
 
