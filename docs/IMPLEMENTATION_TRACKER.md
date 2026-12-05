@@ -146,3 +146,10 @@ test, and shared test digest. Refresh or verify the evidence with
 `scripts/build_judge_demo.py` or `scripts/build_judge_demo.py --check`.
 The public page is static and has no operator API, access keys, or ability to
 execute a visitor's code. This is not a live Codex implementation.
+
+## Phase 7 defensive checkpoint
+
+The packaged local demo now rejects unrecognized Host headers before serving
+either static content or API routes. The regression exercises both an unexpected
+host and the documented loopback URL. This is one defensive fix, not a complete
+automated security review of patches.

@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import uvicorn
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app import create_app
@@ -12,6 +13,7 @@ from app import create_app
 
 def demo_app(dist: Path, database: Path, token: str):
     api = create_app(db_path=database, token=token)
+    api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False)
     api.mount("/", StaticFiles(directory=dist, html=True), name="web")
     return api
 

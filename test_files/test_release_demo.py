@@ -20,7 +20,8 @@ class ReleaseDemoTests(TestCase):
             with patch.dict("os.environ", {
                 "NEXUS_ENABLE_OFFLINE_DEMO": "1",
                 "NEXUS_REPOSITORIES": "{}",
-            }), TestClient(demo_app(dist, db, "test-token"), client=("127.0.0.1", 1234)) as client:
+            }), TestClient(demo_app(dist, db, "test-token"), base_url="http://127.0.0.1", client=("127.0.0.1", 1234)) as client:
+                self.assertEqual(client.get("/", headers={"Host": "unexpected.invalid"}).status_code, 400)
                 self.assertIn("NEXUS fixture", client.get("/").text)
                 self.assertEqual(client.get("/api/health").json()["status"], "healthy")
                 self.assertEqual(client.get("/api/repositories").status_code, 401)
