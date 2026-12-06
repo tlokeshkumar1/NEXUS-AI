@@ -46,6 +46,17 @@ export function EngineeringRequests({aliases, read, busy}) {
     {plan && <section className="repo-result" aria-live="polite"><h3>Review plan</h3>
       <p>{plan.report.request_title} ? {plan.status.replaceAll('_', ' ')}</p>
       <p>{plan.report.finding}</p><p>Pinned commit <code>{plan.revision.slice(0, 12)}</code></p>
+      {plan.report.investigation && <details>
+        <summary>Pinned source and test leads</summary>
+        <p>{plan.report.investigation.scope}</p>
+        <p>{plan.report.investigation.source_paths_examined} source and test paths checked.</p>
+        {[['Source leads', plan.report.investigation.source_leads], ['Test leads', plan.report.investigation.test_leads]].map(([label, leads]) =>
+          <div key={label}><strong>{label}</strong>
+            {leads.length === 0 ? <p>No matching paths.</p> :
+              <ul>{leads.map(lead => <li key={lead.path}><code>{lead.path}</code></li>)}</ul>}
+          </div>
+        )}
+      </details>}
       <ol>{plan.report.steps.map(step => <li key={step}>{step}</li>)}</ol>
       {plan.status === 'awaiting_review' && <div className="repo-actions">
         <Button label="Approve plan" variant="primary" onClick={() => decide('approve')} isDisabled={busy} />

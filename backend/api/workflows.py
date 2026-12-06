@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
-from repositories import allowed_repositories, inventory
+from repositories import allowed_repositories, inspect_revision, inventory
 
 
 RUNNERS = {
@@ -51,8 +51,15 @@ def create_plan(path: Path, request_id: str, branch: str | None) -> dict:
     if not row or row["repository"] not in allowed_repositories():
         raise HTTPException(404, "Engineering request not found")
     report = inventory(row["repository"], branch)
+    # Replays return previously recorded plans even if a later scan cannot run.
+    with closing(sqlite3.connect(path)) as db:
+        prior = db.execute("SELECT id FROM engineering_plans WHERE request_id=? AND revision=?",
+                           (request_id, report["commit"])).fetchone()
+    if prior:
+        return get_plan(path, prior[0])
+    investigation = inspect_revision(row["repository"], report["commit"], row["title"], row["details"])
     result = {"mode": "deterministic local plan", "finding": "Root cause is not established by repository inventory.",
-              "repository": report, "steps": RUNNERS[row["kind"]], "request_title": row["title"]}
+              "repository": report, "investigation": investigation, "steps": RUNNERS[row["kind"]], "request_title": row["title"]}
     plan_id = str(uuid4())
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
@@ -67,6 +74,7 @@ def create_plan(path: Path, request_id: str, branch: str | None) -> dict:
             events = [
                 ("supervisor.accepted", "Selected an authorized engineering request."),
                 ("investigation.inventory", "Read repository metadata at the pinned Git commit; no root cause inferred."),
+                ("investigation.leads", "Recorded ranked source and test paths at the pinned revision; no source was executed."),
                 ("planning.completed", "Saved a category-based plan for human review. No project code was executed."),
             ]
             db.executemany("INSERT INTO plan_events VALUES (?,?,?,?,?)",

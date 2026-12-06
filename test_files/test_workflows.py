@@ -17,8 +17,11 @@ class WorkflowTests(TestCase):
             root = Path(folder)
             subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
             (root / "README.md").write_text("fixture", encoding="utf8")
-            subprocess.run(["git", "-C", str(root), "add", "README.md"], check=True)
+            (root / "export.py").write_text("raise RuntimeError('Must never execute')", encoding="utf8")
+            (root / "test_export.py").write_text("# test location", encoding="utf8")
+            subprocess.run(["git", "-C", str(root), "add", "README.md", "export.py", "test_export.py"], check=True)
             subprocess.run(["git", "-C", str(root), "-c", "user.name=Nexus Test", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], check=True)
+            (root / "export_untracked.py").touch()
             auth = {"Authorization": "Bearer test-local-token"}
             with patch.dict(os.environ, {"NEXUS_REPOSITORIES": json.dumps({"fixture": folder})}), TestClient(create_app(root / "test.sqlite3", "test-local-token")) as client:
                 draft = {"title":"Export format is wrong","details":"Reproduce with a synthetic report","repository":"fixture","kind":"bug"}
@@ -32,6 +35,11 @@ class WorkflowTests(TestCase):
                 self.assertEqual(plan["status"],"awaiting_review")
                 self.assertEqual(plan["report"]["repository"]["commit"],plan["revision"])
                 self.assertIn("not established", plan["report"]["finding"])
+                leads = plan["report"]["investigation"]
+                self.assertEqual(leads["revision"], plan["revision"])
+                self.assertEqual([lead["path"] for lead in leads["source_leads"]], ["export.py"])
+                self.assertEqual([lead["path"] for lead in leads["test_leads"]], ["test_export.py"])
+                self.assertEqual(leads["source_paths_examined"], 2)
                 events = "/api/plans/" + plan["id"] + "/events"
                 self.assertEqual(client.get(events).status_code,401)
                 result = client.get(events,headers={**auth,"Last-Event-ID":"2"})

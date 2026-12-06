@@ -170,3 +170,14 @@ and bound to that complete candidate manifest. Only an approved candidate
 can produce a manual handoff packet. This differs from the separate plan
 decision. No arbitrary repository code, live Codex patch, security sign-off,
 GitHub push, or PR is claimed.
+
+## Phases 2/4: pinned investigation checkpoint
+
+New plans scan versioned source and test paths in the allowlisted repository
+at the selected immutable commit. The request title and details rank a
+bounded list of filename leads with Git object IDs, kept with the plan and
+displayed in the local workspace. The investigation event is recorded only
+after that scan. Uncommitted files, symlinks, submodules, hidden directories,
+and common vendor/build directories are not included. This is path-level
+evidence, not source analysis, a reproduced incident, or proof of root cause.
+Existing plans remain immutable.
