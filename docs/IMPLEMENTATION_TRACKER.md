@@ -181,3 +181,27 @@ after that scan. Uncommitted files, symlinks, submodules, hidden directories,
 and common vendor/build directories are not included. This is path-level
 evidence, not source analysis, a reproduced incident, or proof of root cause.
 Existing plans remain immutable.
+
+## Continuation: live execution and delivery remain open
+
+The local Docker server responded as Windows/x86_64, listed no local images,
+and WSL was not installed. The preceding authenticated Codex run did not
+produce an isolated edit. No isolation controls were relaxed and nothing
+was installed. Do not use the operator's original checkout as a fallback.
+
+Next: select an approved isolation-capable runner. Before claiming Phase 5
+or accepting general repository patches, verify a disposable run on a
+non-security sample: immutable base commit, workspace-only access, clean
+external checkout, actual Codex execution ID and modified-file diff.
+Run pre/post tests with the same commands and dependencies, retaining
+evidence of permissions, resource limits and cleanup. Keep patch approval
+separate from plan approval. A real GitHub PR needs a verified candidate
+and authorization for the exact repository and branch. The public GitHub
+Pages evidence remains a static record, not the live application.
+
+## Phase 11: offline candidate review screen
+
+The Vite build and 13 backend tests passed. Headless Edge verified CSV
+results and the pagination validate-review-approve-handoff flow at
+requested widths of 1280 and 390 pixels. This does not verify the live
+Codex runner, a full enterprise UI, or GitHub delivery.

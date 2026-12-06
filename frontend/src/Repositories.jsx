@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {EngineeringRequests} from './EngineeringRequests.jsx';
+import {CandidateReview} from './CandidateReview.jsx';
 import {OfflineDemo} from './OfflineDemo.jsx';
 
 export function Repositories() {
@@ -68,6 +69,6 @@ export function Repositories() {
       <ul className="repo-list">{data.entries.map(name => <li key={name}><code>{name}</code></li>)}</ul>
     </div>}
     {aliases.length > 0 && <EngineeringRequests aliases={aliases} read={read} busy={busy} />}
-    {showDemo && <OfflineDemo read={read} busy={busy} />}
+    {showDemo && <><OfflineDemo read={read} busy={busy} /><CandidateReview read={read} busy={busy} /></>}
   </section>;
 }

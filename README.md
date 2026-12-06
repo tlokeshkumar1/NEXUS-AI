@@ -86,6 +86,12 @@ copies. The expected baseline result is 1/2 passing; the offline reference
 fix is 2/2. This is not a recorded or simulated Codex execution. Leave the
 feature disabled for non-demo use; do not expose the demo server publicly.
 
+### Review and approve a demo patch
+Use **Validate CSV candidate** or **Validate pagination candidate** to run the
+bundled regression and view the exact diff. Approval is separate from plan
+approval and binds to the displayed evidence hash. Then select **Prepare
+local handoff**. This produces a review packet, not a GitHub pull request.
+
 ### Rerun the browser smoke check
 
 After `npm.cmd run build` in `frontend`, run this from the project root:

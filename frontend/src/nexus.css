@@ -3,3 +3,6 @@ html{scroll-behavior:smooth}body{margin:0;background:#10121b;color:#e7e9f5;font:
 *{box-sizing:border-box}.repo-card{display:grid;justify-content:stretch;margin-top:18px}.repo-card label{display:block;color:#cdd1e4;font-size:14px;margin:0 0 6px}.repo-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0}.repo-actions input,.repo-actions select{border:1px solid #555c7a;border-radius:7px;padding:9px;background:#10121b;color:#e7e9f5;max-width:100%}.repo-list{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:.65rem 0}.repo-result h3{margin:0 0 5px}.repo-result code{overflow-wrap:anywhere}nav{flex-wrap:wrap}
 
 .request-pane{border-top:1px solid #303750;padding-top:16px}.request-pane label input,.request-pane textarea{display:block;width:100%;margin-top:5px;border:1px solid #555c7a;border-radius:7px;padding:9px;background:#10121b;color:#e7e9f5;font:inherit}.request-list{list-style:none;padding:0}.request-list li{border-top:1px solid #303750;padding:12px 0;overflow-wrap:anywhere}.request-list details p{white-space:pre-wrap}
+
+.candidate-patch { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.candidate-digest { overflow-wrap: anywhere; }

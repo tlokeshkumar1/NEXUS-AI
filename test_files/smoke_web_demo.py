@@ -22,7 +22,9 @@ function wait(get,use){let n=0;const id=setInterval(()=>{const x=get();if(x){cle
 wait(()=>document.querySelector('#operator'),input=>{
  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'local-test-only');
  input.dispatchEvent(new Event('input',{bubbles:true}));
- click('Load repositories',()=>click('Run offline CSV demo'));
+ click('Load repositories',()=>click('Run offline CSV demo',()=>
+   wait(()=>document.body.textContent.includes('Reference fix verified'),()=>
+     click('Validate pagination candidate',()=>click('Approve exact patch',()=>click('Prepare local handoff'))))));
 });
 """
 with TemporaryDirectory(ignore_cleanup_errors=True) as folder:
@@ -43,9 +45,9 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         for width in (1280,390):
             result=subprocess.run([edge,"--headless=new","--disable-gpu","--disable-background-networking","--no-first-run",f"--user-data-dir={folder}/edge-{width}",f"--window-size={width},800","--virtual-time-budget=12000","--dump-dom",base],capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=45)
             assert result.returncode==0,result.stderr[-400:]
-            for text in ("Reference fix verified","Broken baseline: 1 of 2 passed","Reference fix: 2 of 2 passed","Identical tests in both runs."):
+            for text in ("Reference fix verified","Broken baseline: 1 of 2 passed","Reference fix: 2 of 2 passed","Identical tests in both runs.", "Candidate verified", "Handoff ready. Nothing pushed to GitHub."):
                 assert text in result.stdout, (text,result.stdout[-1300:])
-            print(f"Offline CSV baseline and reference rendered at requested {width}px",flush=True)
+            print(f"Offline CSV and approved pagination handoff rendered at requested {width}px",flush=True)
     finally:
         server.terminate()
         server.wait(timeout=10)
