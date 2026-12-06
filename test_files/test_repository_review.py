@@ -61,5 +61,27 @@ class RepositoryReviewTests(TestCase):
             blocked = api.post(url, headers=auth, json={"candidate_revision": git("rev-parse", "HEAD")}).json()
             self.assertEqual("blocked", blocked["manifest"]["status"])
             self.assertEqual(["restricted_import"], blocked["manifest"]["files"][0]["findings"])
+            source.write_text("value = 3\n", encoding="utf-8")
+            git("add", "service.py")
+            git("commit", "-qm", "revised candidate")
+            revised = {"candidate_revision": git("rev-parse", "HEAD")}
+            self.assertEqual(200, api.post(url, headers=auth, json=revised).status_code)
+            source.write_text("value = 4\n", encoding="utf-8")
+            git("add", "service.py")
+            git("commit", "-qm", "over the limit")
+            extra = {"candidate_revision": git("rev-parse", "HEAD")}
+            self.assertEqual(409, api.post(url, headers=auth, json=extra).status_code)
+            self.assertEqual(report, api.post(url, headers=auth, json=body).json())
+            with TestClient(create_app(root / "local.sqlite3", "local-test-only")) as reopened:
+                history = reopened.get(url, headers=auth).json()
+                self.assertEqual(0, history["remaining"])
+                self.assertEqual([1, 2, 3], [a["attempt"] for a in history["attempts"]])
+                self.assertEqual(["passed", "blocked", "passed"], [a["status"] for a in history["attempts"]])
+                events = reopened.get(endpoint + "/events", headers=auth).text
+                self.assertEqual(3, events.count("review.static_completed"))
+                manifest = reopened.get(endpoint + "/evidence", headers=auth).json()["manifest"]
+                self.assertEqual(history["attempts"], manifest["static_reviews"])
+                self.assertNotIn("service.py", json.dumps(manifest))
             with patch.dict(os.environ, {"NEXUS_REPOSITORIES": "{}"}):
                 self.assertEqual(404, api.post(url, headers=auth, json=body).status_code)
+                self.assertEqual(404, api.get(url, headers=auth).status_code)

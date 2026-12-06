@@ -233,3 +233,16 @@ disposable Git repository with passing and blocked committed candidates.
 This is static review only. It does not authorize testing or PR delivery.
 The hosted Codex smoke run is paused; automatic repair and live PR delivery
 still need separate end-to-end verification.
+
+## Phase 8 checkpoint: bounded manual revisions
+
+The approved-plan workflow now records one initial static review and up to
+two distinct manual candidate revisions. Results and timestamps survive
+restart. Replaying an exact candidate returns its stored result without
+using a slot. The database serializes the final cap check and event write.
+The plan screen and evidence export expose passing and blocked attempts.
+All 18 backend tests, the production frontend build, and desktop/mobile
+headless browser checks passed. This is manual revision review, not
+automatic Codex repair. The latter still requires an authorized isolated
+runner, live model evidence and actual post-change testing. PR delivery
+remains a separate, approval-gated live integration.

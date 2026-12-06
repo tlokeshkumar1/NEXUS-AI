@@ -13,7 +13,8 @@ from fastapi.responses import StreamingResponse
 
 from offline_candidates import (VALIDATION_LOCK, CandidateDecision, Scenario, create_candidate,
                                 decide_candidate, delivery_packet, get_candidate, init_candidates)
-from repository_review import ReviewDraft, review_repository_candidate
+from repository_review import (ReviewDraft, get_repository_review_history,
+                               init_repository_reviews, review_repository_candidate)
 from repositories import allowed_repositories, inventory
 from work_items import RequestDraft, init_requests, list_requests, save_request
 from workflows import PlanDecision, create_plan, decide_plan, export_plan_evidence, get_plan, init_workflows, plan_event_stream
@@ -31,7 +32,8 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
             init_requests(db)
             init_workflows(db)
             init_candidates(db)
-            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (5)")
+            init_repository_reviews(db)
+            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (6)")
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
@@ -106,6 +108,13 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         from fastapi.responses import JSONResponse
 
         return JSONResponse(review_repository_candidate(path, plan_id, draft.candidate_revision),
+                            headers={"Cache-Control": "no-store"})
+
+    @api.get("/api/plans/{plan_id}/static-review")
+    def static_review_history(plan_id: str, _operator: dict = Depends(require_operator)):
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse(get_repository_review_history(path, plan_id),
                             headers={"Cache-Control": "no-store"})
 
     @api.get("/api/plans/{plan_id}/evidence")

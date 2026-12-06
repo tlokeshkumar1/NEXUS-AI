@@ -138,6 +138,8 @@ def export_plan_evidence(path: Path, plan_id: str) -> dict:
             raise HTTPException(404, "Engineering plan not found")
         events = db.execute("""SELECT sequence,kind,at,message FROM plan_events
             WHERE plan_id=? ORDER BY sequence""", (plan_id,)).fetchall()
+        reviews = db.execute("""SELECT revision,ordinal,recorded_at,evidence FROM repository_review_attempts
+            WHERE plan_id=? ORDER BY ordinal""", (plan_id,)).fetchall()
     report = json.loads(row[3])
     manifest = {
         "format": "nexus.plan-evidence.v1",
@@ -146,7 +148,10 @@ def export_plan_evidence(path: Path, plan_id: str) -> dict:
         "steps": report.get("steps", []),
         "decision": {"choice": row[4], "at": row[5], "actor": row[6]} if row[4] else None,
         "events": [{"sequence": n, "kind": kind, "at": at, "message": message} for n, kind, at, message in events],
-        "scope": "Plan evidence only: no code edit, model execution, test result, or delivery is attested.",
+        "static_reviews": [{"candidate_revision": rev, "attempt": n, "recorded_at": at,
+                            "status": (review := json.loads(evidence))["manifest"]["status"],
+                            "sha256": review["sha256"]} for rev, n, at, evidence in reviews],
+        "scope": "Plan and static review evidence only: no code edit, model execution, test result, or delivery is attested.",
     }
     encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     return {"manifest": manifest, "sha256": hashlib.sha256(encoded).hexdigest()}

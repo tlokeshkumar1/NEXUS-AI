@@ -30,7 +30,7 @@ function reviewRepository() {
    fill(document.querySelector('textarea[name="details"]'),'Verify update to local service result');
    click('Create request',()=>click('Prepare review plan',()=>click('Approve plan',()=>{
      wait(()=>[...document.querySelectorAll('label')].find(label=>label.textContent.startsWith('Candidate commit'))?.querySelector('input'),
-       candidate=>{fill(candidate, 'NEXUS_SMOKE_CANDIDATE');click('Run static patch review');});
+       candidate=>{fill(candidate, 'NEXUS_SMOKE_CANDIDATE');click('Run static patch review',()=>wait(()=>document.getElementById('root').textContent.includes('Static policy: passed.'),()=>click('Load review history')));});
    })));
  });
 }
@@ -86,7 +86,7 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as folder:
             result=subprocess.run([edge,"--headless=new","--disable-gpu","--disable-background-networking","--no-first-run",f"--user-data-dir={folder}/edge-{width}",f"--window-size={width},800","--virtual-time-budget=18000","--dump-dom",base],capture_output=True,text=True,encoding="utf-8",errors="replace",timeout=45)
             assert result.returncode==0,result.stderr[-400:]
             rendered = result.stdout.split("<script>", 1)[0]
-            for text in ("Reference fix verified","Broken baseline: 1 of 2 passed","Reference fix: 2 of 2 passed","Identical tests in both runs.", "Candidate verified", "Handoff ready. Nothing pushed to GitHub.", "Static policy: passed. Tests not run. Delivery not authorized."):
+            for text in ("Reference fix verified","Broken baseline: 1 of 2 passed","Reference fix: 2 of 2 passed","Identical tests in both runs.", "Candidate verified", "Handoff ready. Nothing pushed to GitHub.", "Static policy: passed. Tests not run. Delivery not authorized.", "2 of 3 manual reviews remaining."):
                 assert text in rendered, (text, rendered[-1300:])
             print(f"Offline demos and committed repository review rendered at requested {width}px",flush=True)
     finally:

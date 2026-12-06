@@ -4,12 +4,14 @@ import {Button} from '@astryxdesign/core/Button';
 function RepositoryPatchReview({plan, read, busy}) {
   const [revision, setRevision] = useState('');
   const [review, setReview] = useState(null);
+  const [history, setHistory] = useState(null);
+  const endpoint = '/api/plans/' + plan.id + '/static-review';
   const valid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision.trim());
   function runReview(event) {
     event.preventDefault();
     if (!valid || busy) return;
     setReview(null);
-    read('/api/plans/' + plan.id + '/static-review', setReview, {
+    read(endpoint, payload => {setHistory(null); setReview(payload);}, {
       method: 'POST', timeout: 45000, body: JSON.stringify({candidate_revision: revision.trim()}),
     });
   }
@@ -21,6 +23,14 @@ function RepositoryPatchReview({plan, read, busy}) {
         onChange={event => {setRevision(event.target.value); setReview(null);}} /></label>
       <Button type="submit" label="Run static patch review" variant="secondary" isDisabled={!valid || busy} />
     </form>
+    <Button label="Load review history" variant="secondary" isDisabled={busy}
+      onClick={() => read(endpoint, setHistory)} />
+    {history && <div role="status">
+      <p>{history.remaining} of {history.max_attempts} manual reviews remaining.</p>
+      <ol>{history.attempts.map(item => <li key={item.candidate_revision}>
+        <code>{item.candidate_revision.slice(0, 12)}</code>: {item.status}
+      </li>)}</ol>
+    </div>}
     {review && <div role="status">
       <p>Static policy: {review.manifest.status}. Tests not run. Delivery not authorized.</p>
       <ul>{review.manifest.files.map(file => <li key={file.path}>

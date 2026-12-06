@@ -75,7 +75,9 @@ then paste the full SHA of a candidate commit descended from the pinned plan
 revision. **Run static patch review** checks Git objects without reading the
 working tree or executing code. This bounded policy supports additions and
 edits to ordinary Python source; unsupported changes are blocked. The result
-does not attest to test results, authorize delivery, or create a pull request.
+does not attest to test results, authorize delivery, or create a pull request. Each approved plan permits an
+initial candidate and two distinct manual revisions. Replays use the
+recorded result, and **Load review history** shows passing and blocked attempts.
 
 ### Run the offline CSV demo in the browser
 
