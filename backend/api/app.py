@@ -12,6 +12,8 @@ from demo_validation import verify as verify_csv_demo
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
+from offline_candidates import (CandidateDecision, Scenario, create_candidate,
+                                decide_candidate, delivery_packet, get_candidate, init_candidates)
 from repositories import allowed_repositories, inventory
 from work_items import RequestDraft, init_requests, list_requests, save_request
 from workflows import PlanDecision, create_plan, decide_plan, export_plan_evidence, get_plan, init_workflows, plan_event_stream
@@ -28,7 +30,8 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
             db.execute("CREATE TABLE IF NOT EXISTS schema_metadata (version INTEGER PRIMARY KEY)")
             init_requests(db)
             init_workflows(db)
-            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (4)")
+            init_candidates(db)
+            db.execute("INSERT OR IGNORE INTO schema_metadata(version) VALUES (5)")
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
@@ -123,6 +126,36 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
             raise HTTPException(503, "Bundled validation could not run") from exc
         finally:
             demo_lock.release()
+
+    def require_local_demo(request: Request):
+        if not demo_enabled():
+            raise HTTPException(404, "Offline demo is disabled")
+        if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
+            raise HTTPException(403, "Offline demo is only available locally")
+
+    @api.post("/api/demo/candidates", status_code=201)
+    def prepare_candidate(scenario: Scenario, request: Request, _operator: dict = Depends(require_operator)):
+        require_local_demo(request)
+        try:
+            return create_candidate(path, scenario.scenario)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise HTTPException(503, "Bundled validation could not run") from exc
+
+    @api.get("/api/demo/candidates/{candidate_id}")
+    def candidate(candidate_id: str, request: Request, _operator: dict = Depends(require_operator)):
+        require_local_demo(request)
+        return get_candidate(path, candidate_id)
+
+    @api.post("/api/demo/candidates/{candidate_id}/decision")
+    def candidate_decision(candidate_id: str, decision: CandidateDecision, request: Request,
+                           _operator: dict = Depends(require_operator)):
+        require_local_demo(request)
+        return decide_candidate(path, candidate_id, decision)
+
+    @api.get("/api/demo/candidates/{candidate_id}/handoff")
+    def candidate_handoff(candidate_id: str, request: Request, _operator: dict = Depends(require_operator)):
+        require_local_demo(request)
+        return delivery_packet(path, candidate_id)
 
     return api
 

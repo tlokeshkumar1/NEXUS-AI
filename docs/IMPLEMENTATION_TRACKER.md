@@ -160,3 +160,13 @@ A separate pagination fixture exposes an off-by-one page offset. The unchanged
 synthetic tests report 1/2 passes at baseline and 2/2 with the reference fix.
 Both cases use temporary copies of digest-pinned fixtures, not external projects
 or Codex-generated patches. Both cases are included in the judge-facing evidence.
+
+## Phases 6/7/9/10: local approval-to-handoff checkpoint
+
+The loopback-only API can build either bundled reference candidate, verify
+the reproduced baseline failure and unchanged passing tests, and record the
+exact one-line diff and its SHA-256. Approval and rejection are immutable
+and bound to that complete candidate manifest. Only an approved candidate
+can produce a manual handoff packet. This differs from the separate plan
+decision. No arbitrary repository code, live Codex patch, security sign-off,
+GitHub push, or PR is claimed.
