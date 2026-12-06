@@ -33,7 +33,7 @@ class PlanGovernanceTests(TestCase):
                 self.assertEqual(approved.json(), client.post(decide, headers=auth, json=data).json())
                 self.assertEqual(client.post(decide, headers=auth, json={**data, "choice": "reject"}).status_code, 409)
                 stream = client.get("/api/plans/selected/events", headers=auth).text
-                self.assertEqual(stream.count("governance.plan_approved"), 1)
+                self.assertEqual(stream.count("event: governance.plan_approved"), 1)
                 rejection = client.post("/api/plans/second/decision", headers=auth, json={**data, "choice": "reject"})
                 self.assertEqual(rejection.json()["status"], "plan_rejected")
                 with patch.dict(os.environ, {"NEXUS_REPOSITORIES": "{}"}):

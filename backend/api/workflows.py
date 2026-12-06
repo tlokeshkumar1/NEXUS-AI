@@ -98,7 +98,9 @@ def plan_event_stream(path: Path, plan_id: str, after: int):
     with closing(sqlite3.connect(path)) as db:
         rows = db.execute("SELECT sequence,kind,at,message FROM plan_events WHERE plan_id=? AND sequence>? ORDER BY sequence",
                           (plan_id, after)).fetchall()
-    return [f"id: {n}\nevent: {kind}\ndata: " + json.dumps({"at": at, "message": message}) + "\n\n"
+    return [f"id: {n}\nevent: {kind}\ndata: " + json.dumps({"event_id": f"{plan_id}:{n}",
+            "workflow_id": plan_id, "sequence": n, "type": kind, "timestamp": at,
+            "payload": {"message": message}, "at": at, "message": message}) + "\n\n"
             for n, kind, at, message in rows]
 
 

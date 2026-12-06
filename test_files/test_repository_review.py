@@ -78,7 +78,7 @@ class RepositoryReviewTests(TestCase):
                 self.assertEqual([1, 2, 3], [a["attempt"] for a in history["attempts"]])
                 self.assertEqual(["passed", "blocked", "passed"], [a["status"] for a in history["attempts"]])
                 events = reopened.get(endpoint + "/events", headers=auth).text
-                self.assertEqual(3, events.count("review.static_completed"))
+                self.assertEqual(3, events.count("event: review.static_completed"))
                 manifest = reopened.get(endpoint + "/evidence", headers=auth).json()["manifest"]
                 self.assertEqual(history["attempts"], manifest["static_reviews"])
                 self.assertNotIn("service.py", json.dumps(manifest))

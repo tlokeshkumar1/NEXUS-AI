@@ -46,5 +46,11 @@ class WorkflowTests(TestCase):
                 self.assertIn("text/event-stream",result.headers["content-type"])
                 self.assertIn("planning.completed",result.text)
                 self.assertNotIn("investigation.inventory",result.text)
+                event_data = json.loads(result.text.split("data: ", 1)[1].split("\n", 1)[0])
+                self.assertEqual(event_data["workflow_id"], plan["id"])
+                self.assertEqual(event_data["event_id"], f"{plan['id']}:3")
+                self.assertEqual(event_data["sequence"], 3)
+                self.assertEqual(event_data["type"], "investigation.leads")
+                self.assertIn("timestamp", event_data)
                 with patch.dict(os.environ,{"NEXUS_REPOSITORIES":"{}"}):
                     self.assertEqual(client.get(events,headers=auth).status_code,404)

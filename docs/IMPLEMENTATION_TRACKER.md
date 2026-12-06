@@ -1,5 +1,36 @@
 # NEXUS AI implementation tracker
 
+## Current audit and continuation (2026-12-06)
+
+The repository contains 55 tracked files and began this pass with a clean Git
+working tree at `a7a9f2a`. The historical Phase 0 note below describes the
+initial empty directory, not the current repository. The current application is
+a local FastAPI/SQLite operator workspace with an allowlisted Git inventory,
+request and plan persistence, replayable plan events, manual static candidate
+review, and a synthetic offline demo. The React/Vite frontend uses installed
+Astryx components. `README.md` documents startup and limits.
+
+| ID | Requirement | Priority | Depends on | Status | Acceptance / evidence | Files | Blocker |
+|---|---|---|---|---|---|---|---|
+| P0-01 | Existing repository audit | P0 | none | OFFLINE_VERIFIED | Clean starting tree; 55 tracked files; baseline 18 unittest tests passed; Vite build passed locally | this tracker | Full security audit remains Phase 14 |
+| P4-01 | Plan event identity and replay | P1 | local plans | OFFLINE_VERIFIED | `test_workflows.py` checks replay after sequence 2 and structured event identity; full suite passed | `backend/api/workflows.py`, `test_files/test_workflows.py` | Continuous live stream and job ownership unimplemented |
+| P5-01 | Isolated live Codex edit | P0 | approved runner | BLOCKED | Earlier authenticated CLI returned no edit; no successful live patch evidence | none | Approved isolation-capable runner and live verification |
+| P6-01 | General repository test execution | P0 | isolated runner | NOT_STARTED | Bundled fixture validation does not count | none | Safe execution environment |
+| P9-01 | Final patch approval | P0 | validated patch | NOT_STARTED | Current approvals cover plan or offline fixture candidate | none | General validation and identity model |
+| P10-01 | GitHub PR delivery | P1 | approved validated patch | NOT_STARTED | No live delivery claimed | none | Explicit authorization and integration |
+
+Verified completion: 2 of these 6 scoped requirements (33%). This is a
+checkpoint denominator, not a claim that the full product is 33% complete.
+Other requirements in the master brief are unverified until individually mapped
+and tested. No credentials were inspected or external actions performed here.
+
+Next dependency-ready task: design and verify a disposable, restricted runner
+before executing code from an arbitrary repository. Keep the existing manual
+static-review path available. Current commands: `backend/api/venv/Scripts/python.exe
+-m unittest discover -s test_files -t . -q` from the root, and `npm run build`
+from `frontend`. There are no current test failures. No runner or credential
+decision has been made.
+
 ## Phase 0 - Existing repository audit
 
 OFFLINE_VERIFIED. The designated Windows folder contained no files, Git
