@@ -205,3 +205,17 @@ The Vite build and 13 backend tests passed. Headless Edge verified CSV
 results and the pagination validate-review-approve-handoff flow at
 requested widths of 1280 and 390 pixels. This does not verify the live
 Codex runner, a full enterprise UI, or GitHub delivery.
+
+## Phase 7: defensive review gate for offline candidates
+
+The bundled Python candidate flow compares syntax-level indicators before
+running its fixture regression. An invalid or oversized input, or newly
+introduced restricted imports or dynamic-execution calls, blocks the
+candidate. Findings are rule identifiers, not source excerpts. The policy
+result is recorded in the manifest covered by the approval digest. Older
+candidates without this review cannot be approved or handed off; rerun
+validation to create a reviewed candidate. All 17 backend tests passed, along with the approval-to-handoff browser
+smoke checks at 1280 and 390 px.
+This is a narrow static guard, not a comprehensive security analysis or
+a live reviewer for arbitrary repositories. Live Codex, isolated
+validation for general repos, bounded repair, and GitHub delivery remain open.

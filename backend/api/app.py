@@ -4,7 +4,6 @@ import secrets
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
-from threading import Lock
 import subprocess
 
 from demo_validation import verify as verify_csv_demo
@@ -12,7 +11,7 @@ from demo_validation import verify as verify_csv_demo
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
-from offline_candidates import (CandidateDecision, Scenario, create_candidate,
+from offline_candidates import (VALIDATION_LOCK, CandidateDecision, Scenario, create_candidate,
                                 decide_candidate, delivery_packet, get_candidate, init_candidates)
 from repositories import allowed_repositories, inventory
 from work_items import RequestDraft, init_requests, list_requests, save_request
@@ -35,7 +34,6 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
         yield
 
     api = FastAPI(title="NEXUS AI", version="0.1.0", lifespan=lifespan)
-    demo_lock = Lock()
 
     def demo_enabled() -> bool:
         return os.getenv("NEXUS_ENABLE_OFFLINE_DEMO") == "1"
@@ -118,14 +116,14 @@ def create_app(db_path: Path | None = None, token: str | None = None) -> FastAPI
             raise HTTPException(404, "Offline demo is disabled")
         if not request.client or request.client.host not in {"127.0.0.1", "::1"}:
             raise HTTPException(403, "Offline demo is only available locally")
-        if not demo_lock.acquire(blocking=False):
+        if not VALIDATION_LOCK.acquire(blocking=False):
             raise HTTPException(409, "Offline validation is already running")
         try:
             return verify_csv_demo()
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             raise HTTPException(503, "Bundled validation could not run") from exc
         finally:
-            demo_lock.release()
+            VALIDATION_LOCK.release()
 
     def require_local_demo(request: Request):
         if not demo_enabled():

@@ -1,4 +1,6 @@
 import os
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -7,6 +9,9 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app import create_app
+from unittest.mock import Mock
+from offline_candidates import SCENARIOS, encode
+from demo_validation import sha
 
 
 class OfflineCandidateTests(TestCase):
@@ -29,6 +34,7 @@ class OfflineCandidateTests(TestCase):
                 self.assertEqual(scenario, manifest["scenario"])
                 self.assertIn("No Codex model", manifest["provenance"])
                 self.assertTrue(manifest["validation"]["verified"])
+                self.assertEqual("passed", manifest["defensive_review"]["status"])
                 self.assertIn("@@", manifest["patch"])
                 endpoint = self.base + "/" + candidate["id"]
                 self.assertEqual(409, self.client.get(endpoint + "/handoff", headers=self.auth).status_code)
@@ -61,3 +67,20 @@ class OfflineCandidateTests(TestCase):
                                   json={"sha256": candidate["sha256"], "choice": "reject"})
         self.assertEqual("reject", result.json()["decision"])
         self.assertEqual(409, self.client.get(endpoint + "/handoff", headers=self.auth).status_code)
+
+    def test_blocked_candidate_does_not_run_validation(self):
+        runner = Mock()
+        filename, old, new, _, finding = SCENARIOS["csv"]
+        with patch.dict(SCENARIOS, {"csv": (filename, old, new, runner, finding)}), patch(
+                "offline_candidates.review_python_change",
+                return_value={"status": "blocked", "findings": ["restricted_import"]}):
+            denied = self.client.post(self.base, headers=self.auth, json={"scenario": "csv"})
+        self.assertEqual(409, denied.status_code)
+        runner.assert_not_called()
+
+    def test_legacy_approval_does_not_authorize_handoff(self):
+        manifest = encode({"format": "nexus.offline-candidate.v1"})
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("INSERT INTO demo_candidates VALUES (?,?,?,?,?,?)",
+                       ("legacy", manifest, sha(manifest.encode()), "now", "approve", "now"))
+        self.assertEqual(409, self.client.get(self.base + "/legacy/handoff", headers=self.auth).status_code)

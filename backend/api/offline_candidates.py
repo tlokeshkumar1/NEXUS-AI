@@ -11,6 +11,8 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Literal
 
+from defensive_review import MAX_SOURCE_BYTES, review_python_change
+
 import demo_validation as csv
 import pagination_validation as pagination
 
@@ -71,13 +73,17 @@ def create_candidate(path, name):
     if not VALIDATION_LOCK.acquire(blocking=False):
         raise HTTPException(409, "Offline validation is already running")
     try:
-        source = source_path.read_bytes()
+        with source_path.open("rb") as fixture:
+            source = fixture.read(MAX_SOURCE_BYTES + 1)
+        fixed = source.replace(old, new, 1)
+        review = review_python_change(source, fixed)
+        if review["status"] != "passed":
+            raise HTTPException(409, {"message": "Candidate failed defensive review", **review})
         result = verify()
     finally:
         VALIDATION_LOCK.release()
     if not result["verified"]:
         raise HTTPException(409, "The expected baseline and fixed test results were not both observed")
-    fixed = source.replace(old, new, 1)
     matched = (source.count(old) == 1 and source != fixed
                and csv.sha(source) == result["baseline"]["source_sha256"]
                and csv.sha(fixed) == result["reference_fix"]["source_sha256"])
@@ -86,10 +92,10 @@ def create_candidate(path, name):
     filename = source_path.name
     patch = "".join(difflib.unified_diff(source.decode().splitlines(keepends=True),
         fixed.decode().splitlines(keepends=True), fromfile=f"a/{filename}", tofile=f"b/{filename}"))
-    manifest = encode({"format": "nexus.offline-candidate.v1", "scenario": name,
-        "finding": finding, "patch": patch, "validation": result,
+    manifest = encode({"format": "nexus.offline-candidate.v2", "scenario": name,
+        "finding": finding, "patch": patch, "validation": result, "defensive_review": review,
         "review": "Only the known one-line source change is allowed; tests are unchanged. "
-                  "This is a bounded fixture check, not a general security audit.",
+                  "The Python diff passed a limited syntax-based policy check, not a general security audit.",
         "provenance": "Bundled reference candidate. No Codex model or external repository was used."})
     candidate_id = str(uuid4())
     digest = csv.sha(manifest.encode())
@@ -99,12 +105,20 @@ def create_candidate(path, name):
         return _get(db, candidate_id)
 
 
+def _require_current_review(candidate):
+    review = candidate["manifest"].get("defensive_review") or {}
+    if review.get("policy") != "python-syntax-delta.v1" or review.get("status") != "passed" or review.get("findings") != []:
+        raise HTTPException(409, "Revalidate the candidate with the current defensive review")
+
+
 def decide_candidate(path, candidate_id, decision):
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         candidate = _get(db, candidate_id)
         if candidate["sha256"] != decision.sha256:
             raise HTTPException(409, "Decision does not match this exact candidate")
+        if decision.choice == "approve":
+            _require_current_review(candidate)
         if candidate["decision"] not in {None, decision.choice}:
             raise HTTPException(409, "A decision was already recorded")
         if candidate["decision"] is None:
@@ -117,6 +131,7 @@ def delivery_packet(path, candidate_id):
     candidate = get_candidate(path, candidate_id)
     if candidate["decision"] != "approve":
         raise HTTPException(409, "Approve this candidate before preparing delivery")
+    _require_current_review(candidate)
     return {"format": "nexus.manual-handoff.v1", "candidate": candidate,
             "actor": "local-operator", "delivery": "prepared_only",
             "scope": "Bundled demo patch for human use. No push, PR, or merge occurred."}
