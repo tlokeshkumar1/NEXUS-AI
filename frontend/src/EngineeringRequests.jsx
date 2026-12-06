@@ -1,6 +1,36 @@
 import React, {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 
+function RepositoryPatchReview({plan, read, busy}) {
+  const [revision, setRevision] = useState('');
+  const [review, setReview] = useState(null);
+  const valid = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision.trim());
+  function runReview(event) {
+    event.preventDefault();
+    if (!valid || busy) return;
+    setReview(null);
+    read('/api/plans/' + plan.id + '/static-review', setReview, {
+      method: 'POST', timeout: 45000, body: JSON.stringify({candidate_revision: revision.trim()}),
+    });
+  }
+  return <div className="request-pane">
+    <h4>Review committed Python changes</h4>
+    <p>Use a full local commit ID. This check won't run tests or authorize delivery.</p>
+    <form onSubmit={runReview}>
+      <label>Candidate commit <input value={revision} maxLength={64} disabled={busy}
+        onChange={event => {setRevision(event.target.value); setReview(null);}} /></label>
+      <Button type="submit" label="Run static patch review" variant="secondary" isDisabled={!valid || busy} />
+    </form>
+    {review && <div role="status">
+      <p>Static policy: {review.manifest.status}. Tests not run. Delivery not authorized.</p>
+      <ul>{review.manifest.files.map(file => <li key={file.path}>
+        <code>{file.path}</code>: {file.status}{file.findings.length ? ' (' + file.findings.join(', ') + ')' : ''}
+      </li>)}</ul>
+      <p>Evidence SHA-256: <code className="candidate-digest">{review.sha256}</code></p>
+    </div>}
+  </div>;
+}
+
 export function EngineeringRequests({aliases, read, busy}) {
   const [items, setItems] = useState([]);
   const [plan, setPlan] = useState(null);
@@ -63,6 +93,7 @@ export function EngineeringRequests({aliases, read, busy}) {
         <Button label="Reject plan" variant="secondary" onClick={() => decide('reject')} isDisabled={busy} />
       </div>}
       {plan.decision && <p>Recorded by {plan.decision.actor} ? {new Date(plan.decision.at).toLocaleString()}</p>}
+      {plan.status === 'plan_approved' && <RepositoryPatchReview key={plan.id} plan={plan} read={read} busy={busy} />}
       <Button label="Download plan evidence" variant="secondary" onClick={downloadEvidence} isDisabled={busy} />
       <p>This decision is for the plan only. It does not edit code, run a model, or publish anything.</p>
     </section>}

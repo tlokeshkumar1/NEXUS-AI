@@ -219,3 +219,17 @@ smoke checks at 1280 and 390 px.
 This is a narrow static guard, not a comprehensive security analysis or
 a live reviewer for arbitrary repositories. Live Codex, isolated
 validation for general repos, bounded repair, and GitHub delivery remain open.
+
+## Phase 7: static review beyond bundled demos
+
+An authenticated operator can review a full candidate SHA descending from
+an approved plan's pinned base in an allowlisted Git repository. The endpoint
+compares committed Git objects (not working files), bounds the number and
+size of changes, and blocks unsupported file changes. It returns a
+digest-bound report of paths, object hashes and rule results, not source.
+The plan screen displays findings and explicitly marks tests as not run
+and delivery as unauthorized. All 18 backend tests passed, including a
+disposable Git repository with passing and blocked committed candidates.
+This is static review only. It does not authorize testing or PR delivery.
+The hosted Codex smoke run is paused; automatic repair and live PR delivery
+still need separate end-to-end verification.

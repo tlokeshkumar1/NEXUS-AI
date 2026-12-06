@@ -21,7 +21,7 @@ def allowed_repositories() -> dict[str, Path]:
         raise HTTPException(503, "Repository configuration is invalid") from exc
 
 
-def git(root: Path, *arguments: str) -> str:
+def git_bytes(root: Path, *arguments: str) -> bytes:
     try:
         clean_env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
         result = subprocess.run(
@@ -33,7 +33,11 @@ def git(root: Path, *arguments: str) -> str:
         raise HTTPException(422, "Configured Git repository is unavailable") from exc
     if len(result.stdout) > 250_000:
         raise HTTPException(413, "Repository inventory exceeds the local limit")
-    return result.stdout.decode("utf-8", errors="replace")
+    return result.stdout
+
+
+def git(root: Path, *arguments: str) -> str:
+    return git_bytes(root, *arguments).decode("utf-8", errors="replace")
 
 
 def _exact_root(alias: str) -> Path:

@@ -69,6 +69,14 @@ the page's memory and is not saved to browser storage. The API accepts aliases,
 not arbitrary paths or remote URLs. Inventory reads the committed tree; it
 doesn't run application code or include uncommitted files.
 
+### Review a local Python candidate
+For a configured repository, create a request, prepare and approve its plan,
+then paste the full SHA of a candidate commit descended from the pinned plan
+revision. **Run static patch review** checks Git objects without reading the
+working tree or executing code. This bounded policy supports additions and
+edits to ordinary Python source; unsupported changes are blocked. The result
+does not attest to test results, authorize delivery, or create a pull request.
+
 ### Run the offline CSV demo in the browser
 
 Before starting or restarting Uvicorn in the backend terminal, set:
